@@ -378,8 +378,10 @@ select, .filter, .form select, .timing-row select {
 
 /* ---------- gnomes ---------- */
 .gnome { margin: 0; display: flex; flex-direction: column; align-items: center; }
-.gnome-img { display: grid; place-items: end center; }
-.gnome-img img, .gnome-img svg { width: 100%; height: 100%; object-fit: contain; display: block; }
+.gnome-img { position: relative; overflow: hidden; flex: none; }
+/* Absolutely positioned so the image's intrinsic size can't stretch the frame;
+   contain + bottom anchoring keeps every gnome standing on the same baseline. */
+.gnome-img img, .gnome-img svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; display: block; }
 .gnome figcaption { margin-top: 6px; font: 600 17px/1.2 var(--font-display); }
 
 .landing { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 20px; background: var(--paper); }

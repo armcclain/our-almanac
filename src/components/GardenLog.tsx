@@ -14,16 +14,28 @@ export function GardenLog() {
   const [date, setDate] = useState(toISO(today()));
   const [category, setCategory] = useState('Watering');
   const [text, setText] = useState('');
+  const [custom, setCustom] = useState('');
   const [filter, setFilter] = useState('');
 
+  // "Other" stores whatever was typed as the category itself, so custom
+  // activities show in the list and the filter like the built-in ones.
+  const activity = category === 'Other' ? custom.trim() : category;
   const add = async () => {
-    if (!text.trim() && category === 'Other') return;
+    if (!activity) return;
     await mutate({
       action: 'upsert_journal',
-      record: { entry_id: uid('j'), date, author: me?.name ?? '', category, text: text.trim(), created_at: nowISO() },
+      record: { entry_id: uid('j'), date, author: me?.name ?? '', category: activity, text: text.trim(), created_at: nowISO() },
     });
     setText('');
+    setCustom('');
   };
+
+  // Filter options: built-ins plus any custom activities already logged.
+  const used = new Set((snap.journal ?? []).map((e) => e.category).filter(Boolean));
+  const filterOptions = [
+    ...CATEGORIES.filter((c) => c !== 'Other'),
+    ...[...used].filter((c) => !CATEGORIES.includes(c)).sort(),
+  ];
 
   const entries = [...(snap.journal ?? [])]
     .filter((e) => !filter || e.category === filter)
@@ -43,7 +55,7 @@ export function GardenLog() {
         <div className="catalog-tools">
           <select className="filter" value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter by activity">
             <option value="">All activities</option>
-            {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+            {filterOptions.map((c) => <option key={c}>{c}</option>)}
           </select>
         </div>
       </div>
@@ -56,11 +68,16 @@ export function GardenLog() {
               {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
             </select>
           </label>
+          {category === 'Other' && (
+            <label>Which activity
+              <input value={custom} onChange={(e) => setCustom(e.target.value)} placeholder="e.g. Mulching" autoFocus />
+            </label>
+          )}
           <label>By<input value={me?.name ?? ''} readOnly /></label>
           <label className="full">What happened
             <textarea rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. watered the beds, 20 minutes" />
           </label>
-          <div className="actions"><button className="btn" onClick={add}>Add to log</button></div>
+          <div className="actions"><button className="btn" onClick={add} disabled={!activity}>Add to log</button></div>
         </div>
       </div>
 

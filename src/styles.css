@@ -421,3 +421,7 @@ select, .filter, .form select, .timing-row select {
   .landing-pick { gap: 14px; }
   .pick { padding: 12px 14px 10px; }
 }
+.log-actions { display: inline-flex; gap: 12px; justify-content: flex-end; }
+.log-list li.editing { display: block; padding: 10px 0; }
+.log-list li.editing .form { margin-bottom: 0; }
+.form .actions .textlink { align-self: center; margin-right: 6px; }

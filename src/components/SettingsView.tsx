@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
+import { GNOMES } from '../lib/gardeners';
+import { GnomeAvatar } from './GnomeAvatar';
+import { prepareCover } from '../lib/images';
 import { PRESETS, customFontName, getFontPrefs, removeCustomFont, setCustomTarget, setPreset, uploadCustomFont, type Target } from '../lib/fonts';
-import { flush, getConfig, init, mutate, refresh, setConfig, useStore } from '../lib/store';
+import { clearAvatar, flush, getConfig, init, mutate, refresh, setAvatar, setConfig, useStore } from '../lib/store';
 
 export function SettingsView() {
-  const { snap, mode, pending, error, lastSync, syncing } = useStore();
+  const { snap, avatars, mode, pending, error, lastSync, syncing } = useStore();
   const cfg = getConfig();
-  const [author, setAuthor] = useState(cfg.author);
   const [apiUrl, setApiUrl] = useState(cfg.apiUrl);
   const [token, setToken] = useState(cfg.token);
   const [lf, setLf] = useState(snap.settings.last_frost);
@@ -19,14 +21,10 @@ export function SettingsView() {
 
   return (
     <div style={{ maxWidth: 640 }}>
-      <div className="catalog-head"><div><div className="eyebrow">Setup</div><h1>Settings</h1></div></div>
+      <div className="catalog-head"><h1>Settings</h1></div>
 
       <div className="panel">
         <div className="panel-head"><h2>Frost dates</h2><span className="muted">shared with everyone (saved to the sheet)</span></div>
-        <p className="small muted" style={{ marginTop: 0 }}>
-          Every sowing window is computed from these two dates. Defaults are conservative DC averages; your plot may run
-          earlier (urban heat) or later (low spots, open exposure). Format MM-DD.
-        </p>
         <div className="form" style={{ background: 'transparent', padding: 0 }}>
           <label>Average last spring frost<input value={lf} onChange={(e) => setLf(e.target.value)} placeholder="04-10" /></label>
           <label>Average first fall frost<input value={ff} onChange={(e) => setFf(e.target.value)} placeholder="11-08" /></label>
@@ -76,14 +74,24 @@ export function SettingsView() {
           {custom && <div className="actions"><button className="btn ghost" onClick={() => { void removeCustomFont(); setCustom(null); }}>Remove custom font</button></div>}
           {fontErr && <p className="full small warn">{fontErr}</p>}
         </div>
-        <p className="small muted">Fonts are kept on this device; Kyle picks his own. The custom font sits on top of the pairing, which still covers anything it doesn't (e.g. a display face with no italics).</p>
       </div>
 
       <div className="panel">
-        <div className="panel-head"><h2>You</h2><span className="muted">this device only</span></div>
-        <div className="form" style={{ background: 'transparent', padding: 0 }}>
-          <label className="full">Your name (signs notes and plantings)<input value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Abby" /></label>
-          <div className="actions"><button className="btn" onClick={() => setConfig({ author })}>Save</button></div>
+        <div className="panel-head"><h2>Gnomes</h2><span className="muted">shared with everyone</span></div>
+        <div className="gnome-settings">
+          {GNOMES.map((g) => (
+            <div key={g.id} className="gnome-slot">
+              <GnomeAvatar who={g.id} size={96} name />
+              <label className="textlink file-btn">{(avatars[g.id] || snap.settings[`avatar_${g.id}`]) ? 'Replace' : 'Upload'}
+                <input type="file" accept="image/png,image/webp,image/svg+xml,image/*" onChange={async (e) => {
+                  const f = e.target.files?.[0]; e.target.value = '';
+                  if (!f) return;
+                  try { const c = await prepareCover(f, 800); await setAvatar(g.id, c.dataUrl, c.mime); } catch { /* unreadable */ }
+                }} />
+              </label>
+              {(avatars[g.id] || snap.settings[`avatar_${g.id}`]) && <button className="textlink" onClick={() => void clearAvatar(g.id)}>Remove</button>}
+            </div>
+          ))}
         </div>
       </div>
 
@@ -102,9 +110,6 @@ export function SettingsView() {
             <button className="btn" onClick={() => { setConfig({ apiUrl, token }); void init(); }}>Connect</button>
           </div>
         </div>
-        <p className="small muted">
-          Usually set at build time (VITE_API_URL / VITE_API_TOKEN); fields here override that on this device.
-        </p>
       </div>
     </div>
   );

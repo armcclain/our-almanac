@@ -1,4 +1,4 @@
-# Gardener’s Almanac
+# Our Almanac
 
 Our seed-packet binder as an app: browse packets, read the packet text, see when and how to plant, and log plantings, notes and harvests. Vite + React + TypeScript + Dexie, deployed to GitHub Pages, with the **seed bank** Google Sheet as the database.
 

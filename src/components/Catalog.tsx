@@ -3,7 +3,38 @@ import { useStore } from '../lib/store';
 import { bySlot, seedAge } from '../lib/packets';
 import { frostFor, sowableNow, windowsFor } from '../lib/schedule';
 import { PacketCard } from './PacketCard';
+import { GnomeAvatar } from './GnomeAvatar';
 import { PacketDialog } from './PacketDialog';
+import type { Packet } from '../types';
+
+type Badge = { label: string; kind?: 'sow' | 'old' | '' };
+
+/**
+ * One binder pocket. Several packets in a pocket are drawn as a stack: the front
+ * card is clickable, the others peek out behind it, and the arrow brings the next
+ * packet to the front.
+ */
+function Pocket({ packets, badgesFor }: { packets: Packet[]; badgesFor: (p: Packet) => Badge[] }) {
+  const [i, setI] = useState(0);
+  const n = packets.length;
+  const front = packets[i % n];
+  return (
+    <div className={`pocket ${n > 1 ? 'stacked' : ''}`} style={n > 1 ? { ['--depth' as string]: n - 1 } : undefined}>
+      {n > 1 && packets.map((p, k) => k === i % n ? null : (
+        <div key={p.packet_id} className="stack-back" aria-hidden style={{ ['--k' as string]: ((k - i + n) % n) }}>
+          <PacketCard packet={p} />
+        </div>
+      ))}
+      <div className="stack-front">
+        <PacketCard packet={front} href={`#/packet/${front.packet_id}`} badges={badgesFor(front)} />
+      </div>
+      {n > 1 && (
+        <button className="stack-next" onClick={() => setI((v) => (v + 1) % n)}
+          aria-label={`Show next packet in this pocket (${(i % n) + 1} of ${n})`} title={`${(i % n) + 1} of ${n}`}>›</button>
+      )}
+    </div>
+  );
+}
 
 export function Catalog() {
   const { snap } = useStore();
@@ -51,8 +82,8 @@ export function Catalog() {
   const pageCount = Math.ceil(maxRow / 3);
   const unfiled = shown.filter((p) => !parse(p.binder_location));
 
-  const badgesFor = (p: (typeof shown)[number]) => {
-    const badges: { label: string; kind?: 'sow' | 'old' | '' }[] = [];
+  const badgesFor = (p: Packet) => {
+    const badges: Badge[] = [];
     if (active.has(p.packet_id)) badges.push({ label: 'In ground' });
     const w = sowableNow(windowsFor(p, sched.get(p.packet_id), frost));
     if (w) badges.push({ label: w.kind === 'indoor' ? 'Start now' : 'Sow now', kind: 'sow' });
@@ -74,10 +105,7 @@ export function Catalog() {
   return (
     <div>
       <div className="catalog-head">
-        <div>
-          <div className="eyebrow">{snap.packets.length} packets in the binder</div>
-          <h1>Seed Collection</h1>
-        </div>
+        <h1>Seed Collection</h1>
         <div className="catalog-tools">
           <select className="filter" value={type} onChange={(e) => setType(e.target.value)} aria-label="Filter by plant type">
             {types.map((t) => <option key={t} value={t}>{t === 'all' ? 'All plant types' : t[0].toUpperCase() + t.slice(1)}</option>)}
@@ -87,20 +115,16 @@ export function Catalog() {
         </div>
       </div>
       {adding && <PacketDialog onClose={() => setAdding(false)} />}
-      {shown.length === 0 && <div className="empty">No packets match.</div>}
+      {shown.length === 0 && <div className="elliot-empty"><GnomeAvatar who="elliot" size={90} /><p>No packets match.</p></div>}
       <div className="binder">
         {pages.map(({ page, pockets }) => (
           <section key={page} className="binder-page" aria-label={`Binder page ${page}`}>
             <div className="page-label">Page {page}</div>
             <div className="pockets">
               {pockets.map(({ slot, packets }) => (
-                <div key={slot} className={`pocket ${packets.length ? '' : 'empty-pocket'}`}>
-                  {packets.length === 0 && <span className="pocket-id">{filtering ? '' : `${slot} · empty`}</span>}
-                  {packets[0] && <PacketCard packet={packets[0]} href={`#/packet/${packets[0].packet_id}`} badges={badgesFor(packets[0])} />}
-                  {packets.slice(1).map((p) => (
-                    <a key={p.packet_id} className="also" href={`#/packet/${p.packet_id}`} title="Also in this pocket">+ {p.plant_variety || p.plant_name}</a>
-                  ))}
-                </div>
+                packets.length === 0
+                  ? <div key={slot} className="pocket empty-pocket"><span className="pocket-id">{filtering ? '' : `${slot} · empty`}</span></div>
+                  : <Pocket key={slot} packets={packets} badgesFor={badgesFor} />
               ))}
             </div>
           </section>
@@ -112,10 +136,6 @@ export function Catalog() {
           <div className="grid">{unfiled.map((p) => <PacketCard key={p.packet_id} packet={p} href={`#/packet/${p.packet_id}`} badges={badgesFor(p)} />)}</div>
         </section>
       )}
-      <p className="small muted" style={{ marginTop: 28 }}>
-        Tip: “Sow now” uses your frost dates ({snap.settings.last_frost} / {snap.settings.first_frost}).
-        {' '}{shown.length > 0 && `Showing ${shown.length} of ${snap.packets.length}.`}
-      </p>
     </div>
   );
 }

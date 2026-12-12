@@ -5,6 +5,7 @@ import { setCover } from '../lib/store';
 import { useStore } from '../lib/store';
 import { displayName } from '../lib/packets';
 import { PacketCard } from './PacketCard';
+import { GnomeAvatar } from './GnomeAvatar';
 import { Narrative } from './Narrative';
 import { GrowPanel } from './GrowPanel';
 import { Facts } from './Facts';
@@ -18,7 +19,7 @@ export function PacketDetail({ id, tab: initialTab }: { id: string; tab?: string
   const [editing, setEditing] = useState(false);
   const [coverErr, setCoverErr] = useState('');
   const p = snap.packets.find((x) => x.packet_id === id);
-  if (!p) return <div><a className="back" href="#/">← All packets</a><div className="empty">Packet not found.</div></div>;
+  if (!p) return <div><a className="back" href="#/">← All packets</a><div className="elliot-empty"><GnomeAvatar who="elliot" size={90} /><p>Elliot can’t find that packet.</p></div></div>;
   const schedule = snap.schedule.find((s) => s.packet_id === id);
   const plantings = snap.plantings.filter((pl) => pl.packet_id === id);
   const notes = snap.notes.filter((n) => n.packet_id === id);
@@ -41,11 +42,11 @@ export function PacketDetail({ id, tab: initialTab }: { id: string; tab?: string
           {coverErr && <p className="small warn">{coverErr}</p>}
         </div>
         <div className="detail-title">
-          <div className="eyebrow">{p.plant_type} · pocket {p.binder_location}</div>
           <h1>{displayName(p)}</h1>
           {p.plant_variety && <div className="variety">{p.plant_variety}</div>}
           {p.scientific_name && <div className="sci">{p.scientific_name}</div>}
           <dl className="kv">
+            <dt>Pocket</dt><dd>{p.binder_location || '—'}</dd>
             <dt>From</dt><dd>{p.distributor || '—'}</dd>
             <dt>Packed for</dt><dd>{p.packed_for || '—'}</dd>
             <dt>Kept in</dt><dd>{p.location || '—'}</dd>
@@ -55,7 +56,7 @@ export function PacketDetail({ id, tab: initialTab }: { id: string; tab?: string
         </div>
       </div>
       <div className="tabs" role="tablist">
-        {([['grow', 'Growing guide'], ['log', 'Garden log']] as [Tab, string][]).map(([k, l]) => (
+        {([['grow', 'Growing guide'], ['log', 'Plantings & notes']] as [Tab, string][]).map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => go(k)}>{l}</button>
         ))}
       </div>

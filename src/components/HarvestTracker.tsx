@@ -4,6 +4,7 @@ import { expectationFor, type Expectation } from '../lib/schedule';
 import { displayName, typeColor } from '../lib/packets';
 import { fmtRange, fmtShort, parseISO, today, yearFrac } from '../lib/dates';
 import type { Packet, Planting } from '../types';
+import { GnomeAvatar } from './GnomeAvatar';
 
 interface Item { pl: Planting; p: Packet; e: Expectation }
 
@@ -38,15 +39,17 @@ export function HarvestTracker() {
   return (
     <div>
       <div className="catalog-head">
-        <div>
-          <div className="eyebrow">Expected harvest</div>
-          <h1>Harvest Tracker</h1>
-        </div>
+        <h1>Harvest Tracker</h1>
         <div className="yearpick" style={{ marginLeft: 'auto' }}>
           {years.slice(0, 4).reverse().map((y) => <button key={y} className={y === year ? 'on' : ''} onClick={() => setYear(y)}>{y}</button>)}
         </div>
       </div>
-      {!items.length && <div className="empty">No plantings logged for {year}. Open a packet → Garden log → “Log a planting”.</div>}
+      {!items.length && (
+        <div className="elliot-empty">
+          <GnomeAvatar who="elliot" size={90} />
+          <p>No plantings logged for {year}. Open a packet → Plantings &amp; notes → “Log a planting”.</p>
+        </div>
+      )}
       {GROUPS.map(([label, test]) => {
         const g = items.filter((i) => !used.has(i) && test(i));
         g.forEach((i) => used.add(i));

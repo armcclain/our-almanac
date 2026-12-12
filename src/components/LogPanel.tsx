@@ -3,6 +3,7 @@ import type { Note, Packet, Planting, PlantingMethod, PlantingStatus, ScheduleRo
 import { mutate, nowISO, uid, getConfig, useStore } from '../lib/store';
 import { expectationFor } from '../lib/schedule';
 import { ConfirmButton } from './ConfirmButton';
+import { GnomeAvatar } from './GnomeAvatar';
 import { fmtRange, fmtShort, parseISO, toISO, today } from '../lib/dates';
 
 const METHODS: [PlantingMethod, string][] = [
@@ -37,7 +38,12 @@ export function LogPanel({ packet, schedule, plantings, notes }: Props) {
         <button className="btn" onClick={() => setEditing(blank())}>+ Log a planting</button>
       </div>
       {editing && <PlantingForm initial={editing} isNew={!plantings.some((p) => p.planting_id === editing.planting_id)} onDone={() => setEditing(null)} />}
-      {!sorted.length && !editing && <div className="empty">Nothing planted from this packet yet.</div>}
+      {!sorted.length && !editing && (
+        <div className="elliot-empty">
+          <GnomeAvatar who="elliot" size={80} />
+          <p>Nothing planted from this packet yet.</p>
+        </div>
+      )}
       {sorted.map((pl) => (
         <PlantingCard key={pl.planting_id} pl={pl} packet={packet} schedule={schedule}
           noteCount={notes.filter((n) => n.planting_id === pl.planting_id).length}

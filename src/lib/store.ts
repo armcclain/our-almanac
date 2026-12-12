@@ -58,6 +58,7 @@ function bundledSnapshot(): Snapshot {
     schedule: rowsToObjects<ScheduleRow>(b.schedule, 'packet_id'),
     plantings: [],
     notes: [],
+    journal: [],
     settings,
     fetched_at: b.generated,
   };
@@ -91,6 +92,12 @@ export function apply(s: Snapshot, m: Mutation): Snapshot {
       return { ...s, schedule: [...s.schedule.filter((r) => r.packet_id !== m.record.packet_id), m.record] };
     case 'upload_image':
       return s; // the image itself lives in IndexedDB (covers); the server fills cover_image
+    case 'upsert_journal':
+      return { ...s, journal: [...(s.journal ?? []).filter((e) => e.entry_id !== m.record.entry_id), m.record] };
+    case 'delete_journal':
+      return { ...s, journal: (s.journal ?? []).filter((e) => e.entry_id !== m.id) };
+    case 'upload_avatar':
+      return s; // image cached locally (avatars); the server stores the Drive URL in settings
   }
 }
 
@@ -98,6 +105,8 @@ export interface StoreState {
   snap: Snapshot;
   /** packet_id → local data: URL of the cover (shown before / instead of the Drive copy) */
   covers: Record<string, string>;
+  /** gardener id → local data: URL of the uploaded avatar */
+  avatars: Record<string, string>;
   mode: 'demo' | 'live';
   syncing: boolean;
   pending: number;
@@ -108,6 +117,7 @@ export interface StoreState {
 let state: StoreState = {
   snap: bundledSnapshot(),
   covers: {},
+  avatars: {},
   mode: getConfig().apiUrl ? 'live' : 'demo',
   syncing: false,
   pending: 0,
@@ -137,9 +147,11 @@ async function pendingItems(): Promise<OutboxItem[]> {
 export async function init() {
   try {
     const cached = (await db?.kv.get('snapshot'))?.value as Snapshot | undefined;
-    if (cached?.packets?.length) set({ snap: cached });
+    if (cached?.packets?.length) set({ snap: { ...cached, journal: cached.journal ?? [] } });
     const imgs = (await db?.kv.where('key').startsWith('img:').toArray()) ?? [];
     set({ covers: Object.fromEntries(imgs.map((r) => [r.key.slice(4), r.value as string])) });
+    const avs = (await db?.kv.where('key').startsWith('avatar:').toArray()) ?? [];
+    set({ avatars: Object.fromEntries(avs.map((r) => [r.key.slice(7), r.value as string])) });
   } catch { /* ignore */ }
   set({ pending: (await pendingItems()).length, mode: getConfig().apiUrl ? 'live' : 'demo' });
   if (state.mode === 'live') {
@@ -159,7 +171,7 @@ export async function refresh() {
     if (!data.ok) throw new Error(data.error || 'Sync failed');
     let snap: Snapshot = {
       packets: data.packets, schedule: data.schedule, plantings: data.plantings,
-      notes: data.notes, settings: data.settings, fetched_at: data.server_time,
+      notes: data.notes, journal: data.journal ?? [], settings: data.settings, fetched_at: data.server_time,
     };
     for (const item of await pendingItems()) snap = apply(snap, item.m); // keep unsynced edits
     set({ snap, error: '', lastSync: new Date().toISOString() });
@@ -220,6 +232,19 @@ export async function removeCover(packetId: string) {
   try { await db?.kv.delete(`img:${packetId}`); } catch { /* ignore */ }
   const p = state.snap.packets.find((x) => x.packet_id === packetId);
   if (p?.cover_image) await mutate({ action: 'upsert_packet', record: { ...p, cover_image: '' } });
+}
+
+export async function setAvatar(who: string, dataUrl: string, mime: string) {
+  set({ avatars: { ...state.avatars, [who]: dataUrl } });
+  try { await db?.kv.put({ key: `avatar:${who}`, value: dataUrl }); } catch { /* memory only */ }
+  await mutate({ action: 'upload_avatar', who, mime, data: dataUrl.split(',')[1] });
+}
+
+export async function clearAvatar(who: string) {
+  const { [who]: _, ...rest } = state.avatars;
+  set({ avatars: rest });
+  try { await db?.kv.delete(`avatar:${who}`); } catch { /* ignore */ }
+  await mutate({ action: 'set_setting', key: `avatar_${who}`, value: '' });
 }
 
 /** Generic per-device key/value (fonts etc.). */

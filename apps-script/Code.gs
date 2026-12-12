@@ -18,6 +18,9 @@
  *        → saves the cover to Drive ("Seed Almanac covers" folder, link-viewable),
  *          writes its thumbnail URL into catalog_clean.cover_image, trashes the old one.
  *          First run asks you to re-authorize the script for Drive access.
+ *   { token, action: "upsert_journal", record } / { token, action: "delete_journal", id }   → journal tab
+ *   { token, action: "upload_avatar", who, mime, data(base64) }
+ *        → saves a gnome avatar to Drive and stores its URL in settings as avatar_<who>
  *
  * The client posts as text/plain so the browser sends a "simple" request and skips the CORS
  * preflight, which Apps Script web apps cannot answer.
@@ -29,6 +32,7 @@ var TABS = {
   plantings: 'plantings',
   notes: 'notes',
   settings: 'settings',
+  journal: 'journal',
 };
 
 // Header row → snake_case keys ("annual/perennial" → "annual_perennial").
@@ -83,6 +87,7 @@ function doGet(e) {
       schedule: readTable_(TABS.schedule, 'packet_id'),
       plantings: readTable_(TABS.plantings, 'planting_id'),
       notes: readTable_(TABS.notes, 'note_id'),
+      journal: readTable_(TABS.journal, 'entry_id'),
       settings: readSettings_(),
       server_time: new Date().toISOString(),
     });
@@ -106,6 +111,9 @@ function doPost(e) {
       case 'upsert_packet':   return json_({ ok: true, record: upsert_(TABS.catalog, 'packet_id', body.record) });
       case 'upsert_schedule': return json_({ ok: true, record: upsert_(TABS.schedule, 'packet_id', body.record) });
       case 'upload_image':    return json_({ ok: true, url: uploadImage_(body) });
+      case 'upsert_journal':  return json_({ ok: true, record: upsert_(TABS.journal, 'entry_id', body.record) });
+      case 'delete_journal':  return json_({ ok: true, deleted: delete_(TABS.journal, body.id) });
+      case 'upload_avatar':   return json_({ ok: true, url: uploadAvatar_(body) });
       default: throw new Error('Unknown action: ' + body.action);
     }
   } catch (err) {
@@ -172,5 +180,19 @@ function uploadImage_(body) {
   if (m) { try { DriveApp.getFileById(m[1]).setTrashed(true); } catch (_) {} }
 
   upsert_(TABS.catalog, 'packet_id', { packet_id: body.packet_id, cover_image: url });
+  return url;
+}
+
+function uploadAvatar_(body) {
+  if (!/^[a-z]+$/.test(body.who || '')) throw new Error('upload_avatar needs who');
+  var ext = body.mime === 'image/png' ? '.png' : '.jpg';
+  var blob = Utilities.newBlob(Utilities.base64Decode(body.data), body.mime, 'avatar-' + body.who + ext);
+  var file = coverFolder_().createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  var url = 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w800';
+  var prev = readSettings_()['avatar_' + body.who];
+  var m = prev && String(prev).match(/id=([^&]+)/);
+  if (m) { try { DriveApp.getFileById(m[1]).setTrashed(true); } catch (_) {} }
+  upsert_(TABS.settings, 'key', { key: 'avatar_' + body.who, value: url });
   return url;
 }

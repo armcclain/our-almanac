@@ -81,6 +81,15 @@ export interface Note {
   created_at: string;
 }
 
+export interface JournalEntry {
+  entry_id: string;
+  date: string;      // ISO yyyy-mm-dd
+  author: string;
+  category: string;  // watering, weeding, …
+  text: string;
+  created_at: string;
+}
+
 export interface Settings {
   last_frost: string;  // MM-DD
   first_frost: string; // MM-DD
@@ -92,6 +101,7 @@ export interface Snapshot {
   schedule: ScheduleRow[];
   plantings: Planting[];
   notes: Note[];
+  journal: JournalEntry[];
   settings: Settings;
   fetched_at: string;
 }
@@ -104,4 +114,7 @@ export type Mutation =
   | { action: 'set_setting'; key: string; value: string }
   | { action: 'upsert_packet'; record: Packet }
   | { action: 'upsert_schedule'; record: ScheduleRow }
-  | { action: 'upload_image'; packet_id: string; mime: string; data: string };
+  | { action: 'upload_image'; packet_id: string; mime: string; data: string }
+  | { action: 'upsert_journal'; record: JournalEntry }
+  | { action: 'delete_journal'; id: string }
+  | { action: 'upload_avatar'; who: string; mime: string; data: string };

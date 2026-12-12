@@ -26,7 +26,7 @@ export default defineConfig(({ mode }) => {
             },
             includeAssets: ['icon.svg'],
             manifest: {
-              name: 'Gardener’s Almanac',
+              name: 'Our Almanac',
               short_name: 'Almanac',
               description: 'Our seed packets, plantings and harvests.',
               theme_color: '#2f3a2c',

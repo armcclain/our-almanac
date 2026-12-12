@@ -4,6 +4,10 @@ import { Catalog } from './components/Catalog';
 import { PacketDetail } from './components/PacketDetail';
 import { HarvestTracker } from './components/HarvestTracker';
 import { SettingsView } from './components/SettingsView';
+import { GardenLog } from './components/GardenLog';
+import { Landing } from './components/Landing';
+import { GnomeAvatar } from './components/GnomeAvatar';
+import { setGardener, useGardener } from './lib/gardeners';
 
 /** Hash routes keep the app working at any GitHub Pages sub-path with no server rewrites. */
 function useRoute() {
@@ -20,18 +24,24 @@ function useRoute() {
 export function App() {
   const [view, id, tab] = useRoute();
   const { mode, syncing, pending, error } = useStore();
-  const section = view === 'harvest' ? 'harvest' : view === 'settings' ? 'settings' : 'packets';
+  const me = useGardener();
+  const section = view === 'harvest' ? 'harvest' : view === 'settings' ? 'settings' : view === 'log' ? 'log' : 'packets';
   const status = mode === 'demo' ? 'demo · local only'
     : error ? error : syncing ? 'syncing…' : pending ? `${pending} to upload` : 'synced';
+
+  if (!me) return <Landing />;
 
   return (
     <>
       <header className="topbar">
         <div className="topbar-inner">
-          <a href="#/" className="wordmark">Gardener’s Almanac<small>Abby &amp; Kyle’s garden</small></a>
-          <span className={`sync ${error ? 'err' : ''}`}>{status}</span>
+          <a href="#/" className="brand" aria-label="Our Almanac home">
+            <span className="brand-elliot"><GnomeAvatar who="elliot" size={30} /></span>
+            <span className="wordmark">Our Almanac<small>Abby &amp; Kyle’s garden</small></span>
+          </a>
           <nav className="nav">
             <a href="#/" className={section === 'packets' ? 'on' : ''}>Packets</a>
+            <a href="#/log" className={section === 'log' ? 'on' : ''}>Garden Log</a>
             <a href="#/harvest" className={section === 'harvest' ? 'on' : ''}>Harvest</a>
             <a href="#/settings" className={section === 'settings' ? 'on' : ''}>Settings</a>
           </nav>
@@ -43,9 +53,18 @@ export function App() {
         )}
         {view === 'packet' && id ? <PacketDetail key={`${id}/${tab ?? ""}`} id={id} tab={tab} />
           : view === 'harvest' ? <HarvestTracker />
+          : view === 'log' ? <GardenLog />
           : view === 'settings' ? <SettingsView />
           : <Catalog />}
       </main>
+      <footer className="footer">
+        <span className="footer-me">
+          <GnomeAvatar who={me.id} size={22} />
+          Gardening as {me.name}
+          <button className="textlink" onClick={() => setGardener('')}>Switch gardener</button>
+        </span>
+        <span className={`sync ${error ? 'err' : ''}`}>{status}</span>
+      </footer>
     </>
   );
 }

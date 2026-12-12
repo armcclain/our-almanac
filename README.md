@@ -10,7 +10,8 @@ seed bank (Google Sheet)
   schedule        frost-relative week offsets per packet (drives every calendar)
   plantings       one row per sowing: dates, method, status        ← app writes
   notes           dated notes, optionally tied to a planting        ← app writes
-  settings        last_frost / first_frost (MM-DD)                  ← app writes
+  settings        last_frost / first_frost (MM-DD), avatar_<who>    ← app writes
+  journal         Garden Log diary: date, author, activity, text    ← app writes
         │
   Apps Script web app (apps-script/Code.gs)   GET = read all · POST = upsert/delete rows
         │
@@ -52,7 +53,7 @@ Calendar date = frost date ± 7 × weeks. Change the frost dates in Settings and
 4. After editing `Code.gs` later: **Deploy → Manage deployments → Edit → New version** (the URL stays the same).
 5. Cover uploads use Drive: the first upload after deploying asks you to re-authorize the script. Covers go into a Drive folder **Seed Almanac covers** (created automatically), shared view-only by link; the sheet's `cover_image` column (AG) stores the thumbnail URL. Replacing a cover trashes the old file.
 
-"Anyone" means anyone holding the URL can reach the script, but every request must carry the token, and the script only touches these five tabs.
+"Anyone" means anyone holding the URL can reach the script, but every request must carry the token, and the script only touches these six tabs.
 
 ### 2. Repo + Pages
 ```bash
@@ -81,3 +82,7 @@ Open the site → **Settings** → paste the token → Connect → set your name
 **Fonts:** Settings → Typeface. Presets load from Google Fonts (cached for offline by the service worker after first load); a custom font file is stored in IndexedDB on that device only. Defaults live in `src/lib/fonts.ts`.
 
 **Editing packets:** *Edit packet* on a packet page opens the same form as *Add new packet*. The planting calendar can be entered as months (converted to frost-relative weeks using the current frost dates) or directly as weeks.
+
+**Gardeners & gnomes:** the first open on a device shows a picker (Abby / Kyle, with Elliot as host); the choice is stored per device and signs entries. It is an identity picker, not authentication; the API token is the protection. Gnome illustrations (transparent PNG, roughly 1 : 1.35) are uploaded in Settings → Gnomes; they go to the same Drive folder as covers and the URL is stored in `settings` as `avatar_abby`, `avatar_kyle`, `avatar_elliot`. Until then, outline placeholders show.
+
+**Garden Log:** garden-wide diary (watering, weeding, …) in the `journal` tab, separate from per-packet plantings & notes.

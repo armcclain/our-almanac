@@ -5,9 +5,6 @@ import { GnomeAvatar } from './GnomeAvatar';
 export function Landing() {
   return (
     <div className="landing">
-      <div className="landing-elliot">
-        <GnomeAvatar who="elliot" size={150} name />
-      </div>
       <h1>Mt. Pleasant Seed Co.</h1>
       <p className="landing-q">Who’s in the garden today?</p>
       <div className="landing-pick">

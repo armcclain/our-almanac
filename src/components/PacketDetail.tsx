@@ -5,7 +5,6 @@ import { setCover } from '../lib/store';
 import { useStore } from '../lib/store';
 import { displayName } from '../lib/packets';
 import { PacketCard } from './PacketCard';
-import { GnomeAvatar } from './GnomeAvatar';
 import { Narrative } from './Narrative';
 import { GrowPanel } from './GrowPanel';
 import { Facts } from './Facts';
@@ -19,7 +18,7 @@ export function PacketDetail({ id, tab: initialTab }: { id: string; tab?: string
   const [editing, setEditing] = useState(false);
   const [coverErr, setCoverErr] = useState('');
   const p = snap.packets.find((x) => x.packet_id === id);
-  if (!p) return <div><a className="back" href="#/">← All packets</a><div className="elliot-empty"><GnomeAvatar who="elliot" size={90} /><p>Elliot can’t find that packet.</p></div></div>;
+  if (!p) return <div><a className="back" href="#/">← All packets</a><div className="empty-note"><p>Packet not found.</p></div></div>;
   const schedule = snap.schedule.find((s) => s.packet_id === id);
   const plantings = snap.plantings.filter((pl) => pl.packet_id === id);
   const notes = snap.notes.filter((n) => n.packet_id === id);

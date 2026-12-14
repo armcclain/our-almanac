@@ -3,7 +3,6 @@ import { useStore } from '../lib/store';
 import { bySlot, seedAge } from '../lib/packets';
 import { frostFor, sowableNow, windowsFor } from '../lib/schedule';
 import { PacketCard } from './PacketCard';
-import { GnomeAvatar } from './GnomeAvatar';
 import { PacketDialog } from './PacketDialog';
 import type { Packet } from '../types';
 
@@ -115,7 +114,7 @@ export function Catalog() {
         </div>
       </div>
       {adding && <PacketDialog onClose={() => setAdding(false)} />}
-      {shown.length === 0 && <div className="elliot-empty"><GnomeAvatar who="elliot" size={90} /><p>No packets match.</p></div>}
+      {shown.length === 0 && <div className="empty-note"><p>No packets match.</p></div>}
       <div className="binder">
         {pages.map(({ page, pockets }) => (
           <section key={page} className="binder-page" aria-label={`Binder page ${page}`}>

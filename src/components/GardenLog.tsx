@@ -4,7 +4,6 @@ import { useGardener } from '../lib/gardeners';
 import { monthLabels, parseISO, toISO, today } from '../lib/dates';
 import type { JournalEntry } from '../types';
 import { ConfirmButton } from './ConfirmButton';
-import { GnomeAvatar } from './GnomeAvatar';
 
 const CATEGORIES = ['Watering', 'Weeding', 'Planting', 'Harvesting', 'Feeding', 'Pests', 'Weather', 'Other'];
 
@@ -113,8 +112,7 @@ export function GardenLog() {
       </div>
 
       {entries.length === 0 && (
-        <div className="elliot-empty">
-          <GnomeAvatar who="elliot" size={90} />
+        <div className="empty-note">
           <p>{filter ? `No ${filter.toLowerCase()} entries yet.` : 'Nothing in the log yet. Add the first entry above.'}</p>
         </div>
       )}

@@ -385,22 +385,20 @@ select, .filter, .form select, .timing-row select {
 .gnome figcaption { margin-top: 6px; font: 600 17px/1.2 var(--font-display); }
 
 .landing { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 20px; background: var(--paper); }
-.landing h1 { font-size: 40px; margin-top: 18px; }
+.landing h1 { font-size: 40px; margin-top: 0; }
 .landing-q { font: italic 20px/1.4 var(--font-display); color: var(--ink-2); margin: 8px 0 28px; }
 .landing-pick { display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; }
 .pick { border: 1px solid var(--rule); background: var(--card); padding: 18px 22px 14px; cursor: pointer; box-shadow: 3px 3px 0 var(--rule); transition: transform .12s, box-shadow .12s; }
 .pick:hover, .pick:focus-visible { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink-3); }
-.landing-elliot figcaption { font-size: 14px; font-weight: 400; font-style: italic; color: var(--ink-3); }
 
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-.brand-elliot .gnome-img { height: 40px !important; }
+.brand-gnome { display: block; margin: -6px 0; }
 .footer { justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .footer-me { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); }
-.footer-me .gnome-img { height: 30px !important; }
 .footer-me .textlink { font-size: 13px; }
 
-.elliot-empty { display: flex; align-items: center; gap: 18px; padding: 22px 24px; border: 1px dashed var(--rule); background: var(--card); color: var(--ink-2); margin: 8px 0 18px; }
-.elliot-empty p { margin: 0; }
+.empty-note { display: flex; align-items: center; gap: 18px; padding: 22px 24px; border: 1px dashed var(--rule); background: var(--card); color: var(--ink-2); margin: 8px 0 18px; }
+.empty-note p { margin: 0; }
 
 .gnome-settings { display: flex; gap: 28px; flex-wrap: wrap; }
 .gnome-slot { display: flex; flex-direction: column; align-items: center; gap: 6px; }

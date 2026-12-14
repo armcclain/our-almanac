@@ -36,7 +36,7 @@ export function App() {
       <header className="topbar">
         <div className="topbar-inner">
           <a href="#/" className="brand" aria-label="Mt. Pleasant Seed Co. home">
-            <span className="brand-elliot"><GnomeAvatar who="elliot" size={30} /></span>
+            <span className="brand-gnome" title={`Gardening as ${me.name}`}><GnomeAvatar who={me.id} size={42} /></span>
             <span className="wordmark">Mt. Pleasant Seed Co.<small>Abby &amp; Kyle’s garden</small></span>
           </a>
           <nav className="nav">
@@ -59,7 +59,6 @@ export function App() {
       </main>
       <footer className="footer">
         <span className="footer-me">
-          <GnomeAvatar who={me.id} size={22} />
           Gardening as {me.name}
           <button className="textlink" onClick={() => setGardener('')}>Switch gardener</button>
         </span>

@@ -7,15 +7,13 @@ import { setConfig } from './store';
  * journal entries, plantings and notes.
  */
 
-export interface Gnome { id: 'abby' | 'kyle' | 'elliot'; name: string; tint: string; role: string }
+export interface Gnome { id: 'abby' | 'kyle'; name: string; tint: string; role: string }
 
 export const GNOMES: Gnome[] = [
   { id: 'abby', name: 'Abby', tint: '#b38bb0', role: 'gardener' },
   { id: 'kyle', name: 'Kyle', tint: '#2a6f57', role: 'gardener' },
-  { id: 'elliot', name: 'Elliot', tint: '#d9a441', role: 'garden gnome' },
 ];
-export const GARDENERS = GNOMES.filter((g) => g.role === 'gardener');
-export const ELLIOT = GNOMES[2];
+export const GARDENERS = GNOMES;
 
 const KEY = 'gardener';
 const listeners = new Set<() => void>();

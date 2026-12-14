@@ -4,7 +4,6 @@ import { expectationFor, type Expectation } from '../lib/schedule';
 import { displayName, typeColor } from '../lib/packets';
 import { fmtRange, fmtShort, parseISO, today, yearFrac } from '../lib/dates';
 import type { Packet, Planting } from '../types';
-import { GnomeAvatar } from './GnomeAvatar';
 
 interface Item { pl: Planting; p: Packet; e: Expectation }
 
@@ -45,8 +44,7 @@ export function HarvestTracker() {
         </div>
       </div>
       {!items.length && (
-        <div className="elliot-empty">
-          <GnomeAvatar who="elliot" size={90} />
+        <div className="empty-note">
           <p>No plantings logged for {year}. Open a packet → Plantings &amp; notes → “Log a planting”.</p>
         </div>
       )}

@@ -1,5 +1,5 @@
 /**
- * Seed Almanac — Google Apps Script API for the "seed bank" spreadsheet.
+ * Mt. Pleasant Seed Co. — Google Apps Script API for the "seed bank" spreadsheet.
  *
  * Deploy: Extensions → Apps Script (from inside the seed bank sheet) → paste this file →
  *   Project Settings → Script properties → add API_TOKEN = <long random string>

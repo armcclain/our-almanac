@@ -26,8 +26,8 @@ export default defineConfig(({ mode }) => {
             },
             includeAssets: ['icon.svg'],
             manifest: {
-              name: 'Our Almanac',
-              short_name: 'Almanac',
+              name: 'Mt. Pleasant Seed Co.',
+              short_name: 'Mt. Pleasant',
               description: 'Our seed packets, plantings and harvests.',
               theme_color: '#2f3a2c',
               background_color: '#f4efe4',

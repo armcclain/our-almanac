@@ -35,9 +35,9 @@ export function App() {
     <>
       <header className="topbar">
         <div className="topbar-inner">
-          <a href="#/" className="brand" aria-label="Our Almanac home">
+          <a href="#/" className="brand" aria-label="Mt. Pleasant Seed Co. home">
             <span className="brand-elliot"><GnomeAvatar who="elliot" size={30} /></span>
-            <span className="wordmark">Our Almanac<small>Abby &amp; Kyle’s garden</small></span>
+            <span className="wordmark">Mt. Pleasant Seed Co.<small>Abby &amp; Kyle’s garden</small></span>
           </a>
           <nav className="nav">
             <a href="#/" className={section === 'packets' ? 'on' : ''}>Packets</a>

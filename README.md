@@ -1,4 +1,4 @@
-# Our Almanac
+# Mt. Pleasant Seed Co.
 
 Our seed-packet binder as an app: browse packets, read the packet text, see when and how to plant, and log plantings, notes and harvests. Vite + React + TypeScript + Dexie, deployed to GitHub Pages, with the **seed bank** Google Sheet as the database.
 
@@ -86,3 +86,11 @@ Open the site → **Settings** → paste the token → Connect → set your name
 **Gardeners & gnomes:** the first open on a device shows a picker (Abby / Kyle, with Elliot as host); the choice is stored per device and signs entries. It is an identity picker, not authentication; the API token is the protection. Gnome illustrations (transparent PNG, roughly 1 : 1.35) are uploaded in Settings → Gnomes; they go to the same Drive folder as covers and the URL is stored in `settings` as `avatar_abby`, `avatar_kyle`, `avatar_elliot`. Until then, outline placeholders show.
 
 **Garden Log:** garden-wide diary (watering, weeding, …) in the `journal` tab, separate from per-packet plantings & notes.
+
+## Custom domain (mtpleasantseed.com)
+Live at **https://mtpleasantseed.com** (repo still `armcclain/our-almanac`; the old github.io URL redirects).
+- GitHub: Settings → Pages → Custom domain = `mtpleasantseed.com`, then Enforce HTTPS once the certificate is issued. With the Actions deploy, this setting is the source of truth (a `CNAME` file is not used).
+- DNS at the registrar: four `A` records for `@` → 185.199.108.153 / .109.153 / .110.153 / .111.153; optional `AAAA` `@` → 2606:50c0:8000::153 / 8001 / 8002 / 8003; `CNAME` `www` → `armcclain.github.io`.
+- Verify the domain under GitHub → Settings (account) → Pages to prevent takeover.
+- A new domain is a new browser origin: each device needs the token re-entered and the gardener picked again; anything still unsynced on the old URL must be synced before switching.
+- The Drive folder keeps its original name "Seed Almanac covers"; the script finds it by name, so renaming it in Drive would orphan existing covers.

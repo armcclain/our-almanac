@@ -9,7 +9,7 @@ import { kvDel, kvGet, kvSet } from './store';
 export interface Preset { id: string; label: string; display: string; body: string; google?: string }
 
 export const PRESETS: Preset[] = [
-  { id: 'caslon', label: 'Almanac — Libre Caslon + Libre Franklin',
+  { id: 'caslon', label: 'Classic — Libre Caslon + Libre Franklin',
     display: "'Libre Caslon Text', Georgia, serif", body: "'Libre Franklin', system-ui, sans-serif",
     google: 'family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Libre+Franklin:wght@400;500;600' },
   { id: 'fell', label: 'Old almanac — IM Fell English + EB Garamond',

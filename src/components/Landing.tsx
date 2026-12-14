@@ -8,7 +8,7 @@ export function Landing() {
       <div className="landing-elliot">
         <GnomeAvatar who="elliot" size={150} name />
       </div>
-      <h1>Our Almanac</h1>
+      <h1>Mt. Pleasant Seed Co.</h1>
       <p className="landing-q">Who’s in the garden today?</p>
       <div className="landing-pick">
         {GARDENERS.map((g) => (

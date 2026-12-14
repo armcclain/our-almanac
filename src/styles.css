@@ -425,3 +425,5 @@ select, .filter, .form select, .timing-row select {
 .log-list li.editing { display: block; padding: 10px 0; }
 .log-list li.editing .form { margin-bottom: 0; }
 .form .actions .textlink { align-self: center; margin-right: 6px; }
+/* balance avoids an orphaned "Co." when the name wraps on phones */
+.landing h1 { text-wrap: balance; line-height: 1.1; }

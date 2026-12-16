@@ -558,7 +558,7 @@ select, .filter, .form select, .timing-row select {
    is filtered, so the sun/moon arc can sit between the two: always behind the
    plants, never dimmed by a cast laid over it. */
 .landing { transition: background-color 1.2s; }
-.landing .garden-band, .landing::after { filter: var(--wx-filter, none); transition: filter 1.2s; }
+.landing .garden-band, .landing::after, .landing .title-ladybug { filter: var(--wx-filter, none); transition: filter 1.2s; }
 /* overcast: muted, sun behind cloud */
 .landing[data-sky="overcast"] { background-color: #e2dfd6; --wx-filter: saturate(.8) brightness(.96); }
 .landing[data-sky="overcast"] .wx-body, .landing[data-sky="overcast"] .wx-glow { opacity: .4; }
@@ -571,7 +571,11 @@ select, .filter, .form select, .timing-row select {
 /* night: dusky blue sky, painting darkened; light text */
 .landing[data-night="1"] { background-color: #5d6274; --wx-filter: brightness(.55) saturate(.75); }
 .landing[data-night="1"][data-sky="rain"] { background-color: #4c505e; --wx-filter: brightness(.48) saturate(.6); }
-.landing[data-night="1"] .wx-body, .landing[data-night="1"] .wx-glow { opacity: 1; }
+/* night: a muted moon, dimmer still behind rain */
+.landing[data-night="1"] .wx-body { opacity: .55; }
+.landing[data-night="1"] .wx-glow { opacity: .3; }
+.landing[data-night="1"][data-sky="rain"] .wx-body, .landing[data-night="1"][data-sky="overcast"] .wx-body, .landing[data-night="1"][data-sky="fog"] .wx-body { opacity: .3; }
+.landing[data-night="1"][data-sky="rain"] .wx-glow, .landing[data-night="1"][data-sky="overcast"] .wx-glow, .landing[data-night="1"][data-sky="fog"] .wx-glow { opacity: .12; }
 .landing[data-night="1"] .landing-title h1, .landing[data-night="1"] .wx-temp { color: #f3eee3; }
 .landing[data-night="1"] .landing-q, .landing[data-night="1"] .wx-cond, .landing[data-night="1"] .wx-line { color: rgba(243, 238, 227, .78); }
 .landing[data-night="1"] .wx-path { stroke: #f3eee3; stroke-opacity: .35; }

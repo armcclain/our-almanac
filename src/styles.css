@@ -462,17 +462,12 @@ select, .filter, .form select, .timing-row select {
 /* phones (cropped): worm in the middle of the frame, bone to its right */
 @media (max-width: 859px) { .scene-worm { left: calc(var(--N) * .481); } .scene-bone { left: calc(var(--N) * .69); } }
 
-/* ladybug: flies a little in the open patch between the garlic and the tall flower */
-.scene-ladybug { position: absolute; left: calc(var(--N) * .63 + var(--S)); top: 64%; width: calc(var(--N) * .042); min-width: 34px; animation: flutter 4.5s ease-in-out infinite; }
+/* ladybug: in the open patch between the garlic and the tall flower (still, no animation) */
+.scene-ladybug { position: absolute; left: calc(var(--N) * .63 + var(--S)); top: 64%; width: calc(var(--N) * .042); min-width: 34px; }
 /* page footers: that patch belongs to the gardener's gnome, so the ladybug keeps its painted spot over the crocuses */
 .garden-floor .scene-ladybug { left: calc(var(--N) * .132); top: 31%; }
-@keyframes flutter {
-  0%, 100% { transform: translate(0, 0) rotate(-4deg); }
-  50% { transform: translate(10px, -8px) rotate(3deg); }
-}
 
 /* ---------- landing page ---------- */
-@media (prefers-reduced-motion: reduce) { .scene-ladybug { animation: none !important; } }
 /* one screen tall (on phones the painting can be taller than a short screen; then it scrolls) */
 .landing { position: relative; min-height: max(100vh, var(--H)); min-height: max(100svh, var(--H)); overflow: hidden; background: var(--paper); }
 .landing .garden-band { position: absolute; left: 0; right: 0; bottom: 0; }

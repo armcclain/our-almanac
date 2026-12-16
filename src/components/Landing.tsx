@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { GARDENERS, setGardener } from '../lib/gardeners';
 import { GnomeAvatar } from './GnomeAvatar';
-import { GardenScene } from './GardenScene';
+import { GardenScene, TitleLadybug } from './GardenScene';
 
 /*
  * First screen on a device: the garden scene, with the gnomes standing on the
@@ -26,6 +26,7 @@ export function Landing() {
   return (
     <div className="landing">
       <div className="landing-title">
+        <TitleLadybug />
         <h1>Mt. Pleasant Seed Co.</h1>
         <p className="landing-q">Who’s in the garden today?</p>
       </div>

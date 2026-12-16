@@ -439,6 +439,24 @@ select, .filter, .form select, .timing-row select {
   left: max(min(0px, 50vw - 0.515 * var(--w)), 100vw - var(--w));
 }
 .scene-worm { position: absolute; left: 14.33%; top: 91.78%; width: 6.79%; user-select: none; -webkit-user-drag: none; }
+.scene-ladybug { position: absolute; left: 12.71%; top: 30.07%; width: 5.58%; user-select: none; -webkit-user-drag: none; }
+/* Tall phones: the ladybug leaves the scene (it would be cropped out) and flies
+   in the empty space above the title. Positioned off the title block so adding
+   it doesn't shift the title's centring. */
+.title-ladybug { display: none; }
+@media (max-width: 859px) and (min-height: 521px) {
+  .scene-ladybug { display: none; }
+  .title-ladybug {
+    display: block; position: absolute; left: 50%; bottom: calc(100% + clamp(24px, 6vh, 64px));
+    width: clamp(56px, 18vw, 84px); margin-left: calc(clamp(56px, 18vw, 84px) / -2 - 18px);
+    animation: flutter 4.5s ease-in-out infinite;
+  }
+}
+@keyframes flutter {
+  0%, 100% { transform: translate(0, 0) rotate(-4deg); }
+  50% { transform: translate(10px, -8px) rotate(3deg); }
+}
+@media (prefers-reduced-motion: reduce) { .title-ladybug { animation: none; } }
 /* when the scene is cropped (narrower than 860px) the worm moves to the middle of the frame */
 @media (max-width: 859px) { .scene-worm { left: 48.1%; } }
 .scene-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }

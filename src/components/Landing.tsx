@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { GARDENERS, setGardener } from '../lib/gardeners';
 import { GnomeAvatar } from './GnomeAvatar';
 import { GardenScene, TitleLadybug } from './GardenScene';
+import { WeatherLayer } from './WeatherLayer';
 
 /*
  * First screen on a device: the garden scene, with the gnomes standing on the
@@ -16,6 +17,7 @@ const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-
 
 export function Landing() {
   const [chosen, setChosen] = useState('');
+  const host = useRef<HTMLDivElement>(null);
   const pick = (id: string) => {
     if (chosen) return;
     setChosen(id);
@@ -24,7 +26,8 @@ export function Landing() {
   };
 
   return (
-    <div className="landing">
+    <div className="landing" ref={host}>
+      <WeatherLayer host={host} />
       <div className="landing-title">
         <TitleLadybug />
         <h1>Mt. Pleasant Seed Co.</h1>

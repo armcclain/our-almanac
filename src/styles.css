@@ -442,7 +442,15 @@ select, .filter, .form select, .timing-row select {
 }
 .scene-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
 /* trim the painting's outermost pixels (soft edge from the export) where the side strips take over */
-@media (min-width: 860px) and (min-aspect-ratio: 1601/900) { .scene-art { clip-path: inset(0 .33%); } }
+/* Wide, short windows (painting narrower than the screen): pin the painting to
+   the right edge so the tall flower meets the screen edge as it does on a laptop,
+   and extend the grass and soil leftwards only. */
+@media (min-width: 860px) and (min-aspect-ratio: 1601/900) {
+  .scene { left: auto; right: 0; }
+  .band-fill.r { display: none; }
+  .band-fill.l { width: calc(100% - var(--scene-w) + .4 * var(--scene-w) / 100); }
+  .scene-art { clip-path: inset(0 0 0 .33%); }
+}
 .scene img { user-select: none; -webkit-user-drag: none; }
 .scene-worm { position: absolute; left: 14.33%; top: 91.78%; width: 6.79%; }
 /* when the scene is cropped (phones) the worm moves to the middle of the frame */
@@ -535,3 +543,37 @@ select, .filter, .form select, .timing-row select {
 .connect-form .btn { flex: none; min-height: 44px; }
 .connect-err { color: #a0412a; margin: 10px 0 0; font-size: 14px; }
 .connect-skip { margin-top: 14px; font-size: 13px; }
+
+/* ---------- landing weather: sun arc, cast, rain, reading ---------- */
+.landing .garden-band { z-index: 1; }
+.landing-title { z-index: 4; }
+.wx-arc { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; overflow: visible; }
+.wx-path { fill: none; stroke: var(--ink-3); stroke-opacity: .45; stroke-width: 1.4; stroke-dasharray: 1 7; stroke-linecap: round; }
+.wx-tick { font: italic 13px var(--font-display); fill: var(--ink-3); }
+.wx-body, .wx-glow { transition: opacity 1s; }
+.wx-cast { position: absolute; inset: 0; z-index: 2; pointer-events: none; mix-blend-mode: multiply; transition: background-color 1.2s; }
+.wx-rain { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; }
+.wx-card { position: absolute; z-index: 4; top: clamp(14px, 3vh, 30px); left: clamp(16px, 3vw, 40px); text-align: left; color: var(--ink); pointer-events: none; }
+.wx-now { display: flex; align-items: baseline; gap: 10px; }
+.wx-temp { font: 600 clamp(30px, 3.4vw, 42px)/1 var(--font-display); }
+.wx-cond { font: italic clamp(16px, 1.5vw, 20px)/1.2 var(--font-display); color: var(--ink-2); }
+.wx-line { font: italic 14px/1.45 var(--font-display); color: var(--ink-2); }
+.wx-now + .wx-line { margin-top: 6px; }
+
+/* overcast: muted, sun behind cloud */
+.landing[data-sky="overcast"] .wx-cast { background: rgba(140, 140, 136, .2); }
+.landing[data-sky="overcast"] .wx-body, .landing[data-sky="overcast"] .wx-glow { opacity: .4; }
+/* fog: washed out rather than darker */
+.landing[data-sky="fog"] .wx-cast { mix-blend-mode: normal; background: rgba(236, 234, 228, .42); }
+.landing[data-sky="fog"] .wx-body, .landing[data-sky="fog"] .wx-glow { opacity: .3; }
+/* rain: gray cast */
+.landing[data-sky="rain"] .wx-cast { background: rgba(104, 110, 116, .34); }
+.landing[data-sky="rain"] .wx-body, .landing[data-sky="rain"] .wx-glow { opacity: .18; }
+/* night: dusky blue over everything; light text */
+.landing[data-night="1"] .wx-cast { background: rgba(26, 34, 66, .62); }
+.landing[data-night="1"][data-sky="rain"] .wx-cast { background: rgba(22, 28, 50, .72); }
+.landing[data-night="1"] .landing-title h1, .landing[data-night="1"] .wx-temp { color: #f3eee3; }
+.landing[data-night="1"] .landing-q, .landing[data-night="1"] .wx-cond, .landing[data-night="1"] .wx-line { color: rgba(243, 238, 227, .78); }
+.landing[data-night="1"] .wx-path { stroke: #f3eee3; stroke-opacity: .35; }
+.landing[data-night="1"] .wx-tick { fill: rgba(243, 238, 227, .6); }
+.landing[data-night="1"] .wx-arc { z-index: 3; } /* the moon glows over the night cast */

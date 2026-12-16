@@ -416,39 +416,49 @@ select, .filter, .form select, .timing-row select {
 .log-list li.editing .form { margin-bottom: 0; }
 .form .actions .textlink { align-self: center; margin-right: 6px; }
 
-/* ---------- landing: garden scene ---------- */
-.landing {
-  /* scene width: the viewport on wide screens; on phones 1.6× the screen width
-     (max 860px), cropped around 51.5% so the garlic and the tall flower stay in frame */
-  --w: max(100vw, min(860px, 160vw));
-  position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; background: var(--paper);
+/* ---------- the garden scene (landing page and the foot of every page) ---------- */
+:root {
+  /* Scene width.
+     Computers: as wide as the screen, but never taller than it, so the whole
+     painting (flower heads included) is always in view; on wide, short windows
+     it is narrower than the screen and the grass and soil carry on to the edges.
+     Phones: 1.6× the screen width (max 860px), cropped. */
+  --scene-w: max(min(100vw, 177.78vh), min(860px, 160vw));
+  --scene-w: max(min(100vw, 177.78svh), min(860px, 160vw));
+  --scene-c: .5;   /* which point of the painting sits at the centre of the screen */
 }
-/* title block centred on the screen */
-.landing-title { position: absolute; z-index: 1; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; padding: 0 20px; }
-/* tall narrow screens: centred unless that would put it on the flower heads,
-   in which case it sits just above the scene (the art's tallest plants reach ~90% of its height) */
-@media (max-aspect-ratio: 3/4) { .landing-title { top: min(50%, calc(100svh - var(--w) * 0.506 - 60px)); } }
-/* short landscape screens: the scene fills the height, so the title sits at the top */
-@media (max-height: 520px) { .landing-title { top: 16px; transform: none; } }
-/* balance avoids an orphaned "Co." when the name wraps on phones */
-.landing h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.1; text-wrap: balance; margin: 0; }
-.landing-q { font: italic 20px/1.4 var(--font-display); color: var(--ink-2); margin: 10px 0 0; }
+@media (max-width: 859px) { :root { --scene-c: .515; } } /* phones: between the garlic and the tall flower */
 
+.garden-band { position: relative; height: calc(var(--scene-w) * .5625); overflow: hidden; line-height: 0; }
+/* grass-and-soil strips that extend the painting sideways when it is narrower than the screen */
+/* only as wide as the gap beside the painting, plus the 0.33% edge trimmed off it (none at all when there is no gap) */
+.band-fill { position: absolute; top: 0; bottom: 0; width: calc(max(0px, (100% - var(--scene-w)) / 2) + min(.4 * var(--scene-w) / 100, max(0px, (100% - var(--scene-w)) * 1000))); background-repeat: repeat-x; background-size: auto 100%; }
+.band-fill.l { left: 0; background-position: left bottom; }
+.band-fill.r { right: 0; background-position: right bottom; }
 .scene {
-  position: absolute; bottom: 0; width: var(--w); aspect-ratio: 2400 / 1350;
-  left: max(min(0px, 50vw - 0.515 * var(--w)), 100vw - var(--w));
+  position: absolute; bottom: 0; width: var(--scene-w); aspect-ratio: 2400 / 1350;
+  /* centred when narrower than the screen; otherwise cropped around --scene-c without exposing an edge */
+  left: min(max(0px, (100% - var(--scene-w)) / 2), max(min(0px, 100% - var(--scene-w)), 50% - var(--scene-c) * var(--scene-w)));
 }
-.scene-worm { position: absolute; left: 14.33%; top: 91.78%; width: 6.79%; user-select: none; -webkit-user-drag: none; }
-.scene-ladybug { position: absolute; left: 12.71%; top: 30.07%; width: 5.58%; user-select: none; -webkit-user-drag: none; }
-/* Tall phones: the ladybug leaves the scene (it would be cropped out) and flies
-   in the empty space above the title. Positioned off the title block so adding
-   it doesn't shift the title's centring. */
+.scene-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
+/* trim the painting's outermost pixels (soft edge from the export) where the side strips take over */
+@media (min-width: 860px) and (min-aspect-ratio: 1601/900) { .scene-art { clip-path: inset(0 .33%); } }
+.scene img { user-select: none; -webkit-user-drag: none; }
+.scene-worm { position: absolute; left: 14.33%; top: 91.78%; width: 6.79%; }
+/* when the scene is cropped (phones) the worm moves to the middle of the frame */
+@media (max-width: 859px) { .scene-worm { left: 48.1%; } }
+
+/* ladybug: flies a little, on every screen */
+.scene-ladybug { position: absolute; left: 13.2%; top: 31%; width: 4.2%; animation: flutter 4.5s ease-in-out infinite; }
 .title-ladybug { display: none; }
+/* Tall phones: the ladybug would be cropped out of the scene, so it flies above
+   the title instead. Positioned off the title block so the title stays centred. */
 @media (max-width: 859px) and (min-height: 521px) {
   .scene-ladybug { display: none; }
   .title-ladybug {
+    --lb: clamp(44px, 13vw, 64px);
     display: block; position: absolute; left: 50%; bottom: calc(100% + clamp(24px, 6vh, 64px));
-    width: clamp(56px, 18vw, 84px); margin-left: calc(clamp(56px, 18vw, 84px) / -2 - 18px);
+    width: var(--lb); margin-left: calc(var(--lb) / -2 - 18px);
     animation: flutter 4.5s ease-in-out infinite;
   }
 }
@@ -456,37 +466,41 @@ select, .filter, .form select, .timing-row select {
   0%, 100% { transform: translate(0, 0) rotate(-4deg); }
   50% { transform: translate(10px, -8px) rotate(3deg); }
 }
-@media (prefers-reduced-motion: reduce) { .title-ladybug { animation: none; } }
-/* when the scene is cropped (narrower than 860px) the worm moves to the middle of the frame */
-@media (max-width: 859px) { .scene-worm { left: 48.1%; } }
-.scene-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
 
+/* ---------- landing page ---------- */
+.landing { position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; background: var(--paper); }
+.landing .garden-band { position: absolute; left: 0; right: 0; bottom: 0; }
+/* title block centred on the screen, unless a short window would put it on the
+   gnomes' hats (gnome tops sit ~23% of the scene width above the screen bottom) */
+.landing-title { position: absolute; z-index: 1; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; padding: 0 20px; }
+.landing-title { top: min(50%, calc(100vh - var(--scene-w) * .2334 - 80px)); top: min(50%, calc(100svh - var(--scene-w) * .2334 - 80px)); }
+/* tall narrow screens: centred unless that would put it on the flower heads,
+   in which case it sits just above the scene (the tallest plants reach ~90% of its height) */
+@media (max-aspect-ratio: 3/4) { .landing-title { top: min(50%, calc(100svh - var(--scene-w) * .506 - 60px)); } }
+/* short landscape phones: the title sits at the top */
+@media (max-height: 520px) { .landing-title { top: 16px; transform: none; } }
+/* balance avoids an orphaned "Co." when the name wraps on phones */
+.landing h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.1; text-wrap: balance; margin: 0; }
+.landing-q { font: italic 20px/1.4 var(--font-display); color: var(--ink-2); margin: 10px 0 0; }
+
+/* gnomes stand on the grass (the grass line is ~17.5% up from the painting's bottom) */
 .scene-gnome {
-  position: absolute; bottom: 17.5%; width: clamp(72px, 7.5%, 140px);
+  position: absolute; bottom: 17.5%; width: clamp(90px, 10%, 200px); line-height: normal;
   transform: translateX(-50%); padding: 0; border: 0; background: none; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.scene-gnome .body { display: block; transform-origin: 50% 100%; animation: sway 3.2s ease-in-out infinite; animation-delay: var(--delay); }
+.scene-gnome .body { display: block; transform-origin: 50% 100%; }
 .scene-gnome .gnome, .scene-gnome .gnome-img { width: 100% !important; height: auto !important; }
 .scene-gnome .gnome-img { aspect-ratio: 1 / 1.35; }
-.scene-gnome .shadow {
-  position: absolute; left: 12%; right: 12%; bottom: -4%; height: 10%;
-  background: radial-gradient(closest-side, rgba(30, 25, 15, .35), transparent); transform-origin: 50% 50%;
-}
 .scene-gnome .name {
   position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%);
   font: 600 clamp(14px, 1.4vw, 19px)/1 var(--font-display); color: #f3eee3; white-space: nowrap;
 }
+/* still until hovered; hover = small hops; click = one big jump, then the app opens */
 .scene-gnome:hover .body, .scene-gnome:focus-visible .body { animation: hop .9s ease-in-out infinite; }
-.scene-gnome:hover .shadow, .scene-gnome:focus-visible .shadow { animation: shadow-hop .9s ease-in-out infinite; }
 .scene-gnome:focus-visible { outline: none; }
 .scene-gnome:focus-visible .name { text-decoration: underline; text-underline-offset: 4px; }
 .scene-gnome.jump .body { animation: jump .62s cubic-bezier(.3, 0, .3, 1) forwards; }
-.scene-gnome.jump .shadow { animation: shadow-jump .62s cubic-bezier(.3, 0, .3, 1) forwards; }
-
-/* idle: a slow sway from the feet */
-@keyframes sway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
-/* hover: squash, small hop, land */
 @keyframes hop {
   0%, 100% { transform: translateY(0) scale(1, 1); }
   18% { transform: translateY(0) scale(1.07, .93); }
@@ -494,8 +508,6 @@ select, .filter, .form select, .timing-row select {
   70% { transform: translateY(0) scale(1.05, .95); }
   85% { transform: translateY(0) scale(.99, 1.01); }
 }
-@keyframes shadow-hop { 0%, 18%, 70%, 100% { transform: scale(1); opacity: 1; } 45% { transform: scale(.7); opacity: .55; } }
-/* click: wind up, big jump, settle */
 @keyframes jump {
   0% { transform: translateY(0) scale(1, 1); }
   20% { transform: translateY(0) scale(1.12, .86); }
@@ -503,19 +515,12 @@ select, .filter, .form select, .timing-row select {
   85% { transform: translateY(0) scale(1.08, .92); }
   100% { transform: translateY(0) scale(1, 1); }
 }
-@keyframes shadow-jump { 0%, 20%, 85%, 100% { transform: scale(1); opacity: 1; } 55% { transform: scale(.5); opacity: .3; } }
-@media (prefers-reduced-motion: reduce) { .scene-gnome .body, .scene-gnome .shadow { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .scene-gnome .body, .scene-ladybug, .title-ladybug { animation: none !important; } }
 
 /* ---------- garden at the foot of every page ---------- */
 .page { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
 .page > main { flex: 1 0 auto; width: 100%; }
-.garden-floor { margin-top: 48px; line-height: 0; overflow: hidden; }
-/* on phones the scene is shown wider than the screen and cropped, like the landing page */
-.garden-floor .scene {
-  --w: max(100vw, min(860px, 160vw));
-  position: relative; bottom: auto; left: 0; width: var(--w);
-  margin-left: max(min(0px, 50vw - 0.515 * var(--w)), 100vw - var(--w));
-}
+.garden-floor { margin-top: 48px; }
 /* the footer continues the soil from the bottom of the painting */
 .soil { background: #4a2d27; color: #f3eee3; }
 .soil .footer { border-top: 0; padding-top: 4px; }

@@ -11,7 +11,7 @@ import { GardenScene, TitleLadybug } from './GardenScene';
  * grass at any width: x is where along the bed they stand, and the scene's
  * grass line sits ~17.5% up from the image bottom.
  */
-const SPOTS: Record<string, number> = { abby: 47, kyle: 61 };
+const SPOTS: Record<string, number> = { abby: 46, kyle: 62 };
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function Landing() {
@@ -31,15 +31,14 @@ export function Landing() {
         <p className="landing-q">Who’s in the garden today?</p>
       </div>
       <GardenScene>
-        {GARDENERS.map((g, i) => (
+        {GARDENERS.map((g) => (
           <button
             key={g.id}
             className={`scene-gnome ${chosen === g.id ? 'jump' : ''}`}
-            style={{ left: `${SPOTS[g.id]}%`, ['--delay' as string]: `${i * -1.4}s` }}
+            style={{ left: `${SPOTS[g.id]}%` }}
             onClick={() => pick(g.id)}
             aria-label={`Continue as ${g.name}`}
           >
-            <span className="shadow" aria-hidden="true" />
             <span className="body"><GnomeAvatar who={g.id} size={100} /></span>
             <span className="name">{g.name}</span>
           </button>

@@ -416,25 +416,42 @@ select, .filter, .form select, .timing-row select {
 .form .actions .textlink { align-self: center; margin-right: 6px; }
 
 /* ---------- the garden scene (landing page and the foot of every page) ---------- */
+/*
+  --N: width the painting is drawn at; --H: its height (always N × 0.5625).
+  --S: extra width added as plain grass and soil at two clean points in the
+       painting (19.5% and 56.8% across: crocus|garlic, and the open middle), so on wide, short screens the
+       garden still spans the screen without being scaled up and cut off.
+  Computers: the painting is as wide as the screen, but never taller than it;
+             any width left over becomes S.
+  Phones: 1.6× the screen width (max 860px), cropped around --scene-c; no S.
+*/
 :root {
-  /* Scene width: always the full screen width on computers (the page grows
-     taller instead of cropping); on phones 1.6× the screen width (max 860px),
-     cropped around --scene-c. */
-  --scene-w: max(100vw, min(860px, 160vw));
-  --scene-c: .5;   /* which point of the painting sits at the centre of the screen */
+  --N: min(100vw, 177.78vh);
+  --N: min(100vw, 177.78svh);
+  --S: calc(100vw - var(--N));
+  --H: calc(var(--N) * .5625);
+  --scene-c: .5;
 }
-@media (max-width: 859px) { :root { --scene-c: .515; } } /* phones: between the garlic and the tall flower */
+@media (max-width: 859px) { :root { --N: max(100vw, min(860px, 160vw)); --S: 0px; --scene-c: .515; } }
 
-.garden-band { position: relative; height: calc(var(--scene-w) * .5625); overflow: hidden; line-height: 0; }
+.garden-band { position: relative; height: var(--H); overflow: hidden; line-height: 0; }
 .scene {
-  position: absolute; bottom: 0; width: var(--scene-w); aspect-ratio: 2400 / 1350;
-  /* full width on computers; on phones cropped around --scene-c without exposing an edge */
-  left: max(min(0px, 100% - var(--scene-w)), 50% - var(--scene-c) * var(--scene-w));
+  position: absolute; bottom: 0; height: var(--H); width: calc(var(--N) + var(--S)); display: flex;
+  /* computers: starts at the left edge; phones: cropped around --scene-c without exposing an edge */
+  left: 0;
 }
-.scene-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
+@media (max-width: 859px) { .scene { left: max(min(0px, 100% - var(--N)), 50% - var(--scene-c) * var(--N)); } }
+/* the painting in four slices with grass-and-soil stretches between them */
+.slice {
+  flex: none; height: 100%; width: calc((var(--to) - var(--from)) * var(--N) + 1px); margin-right: -1px;
+  background-repeat: no-repeat; background-size: var(--N) var(--H);
+  background-position: calc(var(--from) * var(--N) * -1) 0;
+}
+.stretch { flex: none; height: 100%; width: calc(var(--S) * var(--k) + 1px); margin-right: -1px; /* 1px overlaps hide seams */ background-repeat: no-repeat; background-size: 100% 100%; }
 .scene img { user-select: none; -webkit-user-drag: none; }
-.scene-worm { position: absolute; left: 14.33%; top: 91.78%; width: 6.79%; }
-.scene-bone { position: absolute; left: 90.79%; top: 92.15%; width: 7.42%; }
+/* painted items, placed at their spot in the painting plus any stretch to their left */
+.scene-worm { position: absolute; left: calc(var(--N) * .1433); top: 91.78%; width: calc(var(--N) * .0679); }
+.scene-bone { position: absolute; left: calc(var(--N) * .9079 + var(--S)); top: 92.15%; width: calc(var(--N) * .0742); }
 .scene-link { display: block; cursor: pointer; }
 .scene-link img { display: block; width: 100%; height: auto; }
 /* a small wriggle on hover says "this does something" */
@@ -442,14 +459,13 @@ select, .filter, .form select, .timing-row select {
 .scene-link:focus-visible { outline: 2px solid #f3eee3; outline-offset: 3px; }
 @keyframes wriggle { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 @media (prefers-reduced-motion: reduce) { .scene-link:hover img, .scene-link:focus-visible img { animation: none; } }
-/* when the scene is cropped (phones) the worm moves to the middle of the frame */
-@media (max-width: 859px) { .scene-worm { left: 48.1%; } .scene-bone { left: 69%; } } /* the bone moves into the phone frame too, right of the worm */
+/* phones (cropped): worm in the middle of the frame, bone to its right */
+@media (max-width: 859px) { .scene-worm { left: calc(var(--N) * .481); } .scene-bone { left: calc(var(--N) * .69); } }
 
-/* ladybug: flies a little in the open patch between the garlic and the tall flower
-   (inside the phone crop too), below the title column */
-.scene-ladybug { position: absolute; left: 63%; top: 64%; width: 4.2%; min-width: 34px; animation: flutter 4.5s ease-in-out infinite; }
-/* page footers: that patch belongs to the gardener's gnome, so the ladybug keeps its painted spot */
-.garden-floor .scene-ladybug { left: 13.2%; top: 31%; }
+/* ladybug: flies a little in the open patch between the garlic and the tall flower */
+.scene-ladybug { position: absolute; left: calc(var(--N) * .63 + var(--S)); top: 64%; width: calc(var(--N) * .042); min-width: 34px; animation: flutter 4.5s ease-in-out infinite; }
+/* page footers: that patch belongs to the gardener's gnome, so the ladybug keeps its painted spot over the crocuses */
+.garden-floor .scene-ladybug { left: calc(var(--N) * .132); top: 31%; }
 @keyframes flutter {
   0%, 100% { transform: translate(0, 0) rotate(-4deg); }
   50% { transform: translate(10px, -8px) rotate(3deg); }
@@ -457,13 +473,11 @@ select, .filter, .form select, .timing-row select {
 
 /* ---------- landing page ---------- */
 @media (prefers-reduced-motion: reduce) { .scene-ladybug { animation: none !important; } }
-/* at least one screen tall; taller (scrolls) when the full-width painting is taller than the window */
-.landing { position: relative; min-height: max(100vh, calc(var(--scene-w) * .5625)); min-height: max(100svh, calc(var(--scene-w) * .5625)); overflow: hidden; background: var(--paper); }
+/* one screen tall (on phones the painting can be taller than a short screen; then it scrolls) */
+.landing { position: relative; min-height: max(100vh, var(--H)); min-height: max(100svh, var(--H)); overflow: hidden; background: var(--paper); }
 .landing .garden-band { position: absolute; left: 0; right: 0; bottom: 0; }
 /* title and names centred on the screen, horizontally and vertically (the first screen, if the page is taller) */
 .landing-title { position: absolute; z-index: 1; left: 0; right: 0; top: 50vh; top: 50svh; transform: translateY(-50%); text-align: center; padding: 0 20px; }
-/* tall narrow screens: centred unless that would put it on the flower heads,
-   in which case it sits just above the scene (the tallest plants reach ~90% of its height) */
 /* balance avoids an orphaned "Co." when the name wraps on phones */
 .landing h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.1; text-wrap: balance; margin: 0; }
 .landing-q { font: italic 20px/1.4 var(--font-display); color: var(--ink-2); margin: 10px 0 0; }
@@ -477,8 +491,9 @@ select, .filter, .form select, .timing-row select {
 .page > main { flex: 1 0 auto; width: 100%; }
 .garden-floor { margin-top: 48px; }
 /* today's gardener stands in the grass between the garlic and the tall flower,
-   ~two-thirds of the painting's height: as large as fits without touching either */
-.floor-gnome { position: absolute; left: 55%; bottom: 15.2%; width: 28%; transform: translateX(-50%); line-height: normal; }
+   ~two-thirds of the painting's height: as large as fits without touching either;
+   centred on the middle stretch, so it gets the extra room on wide screens */
+.floor-gnome { position: absolute; left: calc(var(--N) * .568 + var(--S) * .7); bottom: 15.2%; width: calc(var(--N) * .27); transform: translateX(-50%); line-height: normal; }
 .floor-gnome .gnome, .floor-gnome .gnome-img { width: 100% !important; height: auto !important; }
 .floor-gnome .gnome-img { aspect-ratio: 1 / 1.35; }
 /* the footer continues the soil from the bottom of the painting */
@@ -497,10 +512,8 @@ select, .filter, .form select, .timing-row select {
 .connect-skip { margin-top: 14px; font-size: 13px; }
 
 /* ---------- landing: today's forecast ---------- */
-/* forecast: on computers, on the left just above the crocuses (their tops sit ~44% of the
-   painting's height above its bottom); on phones, where the crocuses are cropped out, top left */
-.wx-card { position: absolute; z-index: 1; left: max(16px, 3.5vw); bottom: calc(var(--scene-w) * .5625 * .46); text-align: left; color: var(--ink); }
-@media (max-width: 859px) { .wx-card { bottom: auto; top: 16px; } }
+/* forecast: top left */
+.wx-card { position: absolute; z-index: 1; left: clamp(16px, 3vw, 40px); top: clamp(14px, 3vh, 30px); text-align: left; color: var(--ink); }
 .wx-now { display: flex; align-items: baseline; gap: 10px; }
 .wx-temp { font: 600 clamp(30px, 3.4vw, 42px)/1 var(--font-display); }
 .wx-cond { font: italic clamp(16px, 1.5vw, 20px)/1.2 var(--font-display); color: var(--ink-2); }

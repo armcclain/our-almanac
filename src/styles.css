@@ -384,12 +384,6 @@ select, .filter, .form select, .timing-row select {
 .gnome-img img, .gnome-img svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; display: block; }
 .gnome figcaption { margin-top: 6px; font: 600 17px/1.2 var(--font-display); }
 
-.landing { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 20px; background: var(--paper); }
-.landing h1 { font-size: 40px; margin-top: 0; }
-.landing-q { font: italic 20px/1.4 var(--font-display); color: var(--ink-2); margin: 8px 0 28px; }
-.landing-pick { display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; }
-.pick { border: 1px solid var(--rule); background: var(--card); padding: 18px 22px 14px; cursor: pointer; box-shadow: 3px 3px 0 var(--rule); transition: transform .12s, box-shadow .12s; }
-.pick:hover, .pick:focus-visible { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink-3); }
 
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
 .brand-gnome { display: block; margin: -6px 0; }
@@ -416,12 +410,72 @@ select, .filter, .form select, .timing-row select {
   .log-list li { grid-template-columns: 48px 1fr auto; }
   .log-list .log-text { grid-column: 2 / -1; }
   .log-list .log-who { text-align: left; grid-column: 2; }
-  .landing-pick { gap: 14px; }
-  .pick { padding: 12px 14px 10px; }
 }
 .log-actions { display: inline-flex; gap: 12px; justify-content: flex-end; }
 .log-list li.editing { display: block; padding: 10px 0; }
 .log-list li.editing .form { margin-bottom: 0; }
 .form .actions .textlink { align-self: center; margin-right: 6px; }
+
+/* ---------- landing: garden scene ---------- */
+.landing { position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; background: var(--paper); }
+.landing-title { position: relative; z-index: 1; text-align: center; padding: clamp(48px, 12vh, 140px) 20px 0; }
 /* balance avoids an orphaned "Co." when the name wraps on phones */
-.landing h1 { text-wrap: balance; line-height: 1.1; }
+.landing h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.1; text-wrap: balance; margin: 0; }
+.landing-q { font: italic 20px/1.4 var(--font-display); color: var(--ink-2); margin: 10px 0 0; }
+
+/* The scene is anchored to the bottom. On wide screens it is exactly the
+   viewport width; on tall narrow screens (phones) it grows with the screen's
+   height (up to 860px wide) and is cropped so the gnomes' patch (~56% across)
+   stays centred, which keeps the gnomes a usable size. */
+.scene {
+  --w: max(100vw, min(860px, 100vh));
+  --w: max(100vw, min(860px, 100svh));
+  position: absolute; bottom: 0; width: var(--w); aspect-ratio: 2400 / 1350;
+  left: max(min(0px, 50vw - 0.56 * var(--w)), 100vw - var(--w));
+}
+.scene-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
+
+.scene-gnome {
+  position: absolute; bottom: 17.5%; width: clamp(72px, 7.5%, 140px);
+  transform: translateX(-50%); padding: 0; border: 0; background: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.scene-gnome .body { display: block; transform-origin: 50% 100%; animation: sway 3.2s ease-in-out infinite; animation-delay: var(--delay); }
+.scene-gnome .gnome, .scene-gnome .gnome-img { width: 100% !important; height: auto !important; }
+.scene-gnome .gnome-img { aspect-ratio: 1 / 1.35; }
+.scene-gnome .shadow {
+  position: absolute; left: 12%; right: 12%; bottom: -4%; height: 10%;
+  background: radial-gradient(closest-side, rgba(30, 25, 15, .35), transparent); transform-origin: 50% 50%;
+}
+.scene-gnome .name {
+  position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+  font: 600 clamp(14px, 1.4vw, 19px)/1 var(--font-display); color: #f3eee3; white-space: nowrap;
+}
+.scene-gnome:hover .body, .scene-gnome:focus-visible .body { animation: hop .9s ease-in-out infinite; }
+.scene-gnome:hover .shadow, .scene-gnome:focus-visible .shadow { animation: shadow-hop .9s ease-in-out infinite; }
+.scene-gnome:focus-visible { outline: none; }
+.scene-gnome:focus-visible .name { text-decoration: underline; text-underline-offset: 4px; }
+.scene-gnome.jump .body { animation: jump .62s cubic-bezier(.3, 0, .3, 1) forwards; }
+.scene-gnome.jump .shadow { animation: shadow-jump .62s cubic-bezier(.3, 0, .3, 1) forwards; }
+
+/* idle: a slow sway from the feet */
+@keyframes sway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
+/* hover: squash, small hop, land */
+@keyframes hop {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  18% { transform: translateY(0) scale(1.07, .93); }
+  45% { transform: translateY(-12%) scale(.96, 1.05); }
+  70% { transform: translateY(0) scale(1.05, .95); }
+  85% { transform: translateY(0) scale(.99, 1.01); }
+}
+@keyframes shadow-hop { 0%, 18%, 70%, 100% { transform: scale(1); opacity: 1; } 45% { transform: scale(.7); opacity: .55; } }
+/* click: wind up, big jump, settle */
+@keyframes jump {
+  0% { transform: translateY(0) scale(1, 1); }
+  20% { transform: translateY(0) scale(1.12, .86); }
+  55% { transform: translateY(-34%) scale(.94, 1.08) rotate(-4deg); }
+  85% { transform: translateY(0) scale(1.08, .92); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes shadow-jump { 0%, 20%, 85%, 100% { transform: scale(1); opacity: 1; } 55% { transform: scale(.5); opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .scene-gnome .body, .scene-gnome .shadow { animation: none !important; } }

@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
  *   weather = clear | overcast | fog | rain      time = day | night | dawn | dusk
  */
 export const GARDEN = { lat: 38.931, lon: -77.0386, tz: 'America/New_York', name: 'Mt. Pleasant' };
-const CACHE = 'wx:v1';
+const CACHE = 'wx:v2';
 const MAX_AGE = 20 * 60 * 1000;
 
 export type Sky = 'clear' | 'overcast' | 'fog' | 'rain';
@@ -19,6 +19,7 @@ export interface Weather {
   code: number;
   precipIn: number;          // falling in the current hour
   rainChance: number | null; // today's max precipitation probability, %
+  hiF: number | null; loF: number | null; // today's high and low
   rain24In: number;          // total over the last 24 h
   days: { sunrise: number; sunset: number }[]; // yesterday, today, tomorrow (ms)
   fetchedAt: number;
@@ -47,7 +48,7 @@ async function fetchWeather(): Promise<Weather> {
   const q = new URLSearchParams({
     latitude: String(GARDEN.lat), longitude: String(GARDEN.lon), timezone: GARDEN.tz,
     current: 'temperature_2m,weather_code,precipitation',
-    hourly: 'precipitation', daily: 'sunrise,sunset,precipitation_probability_max',
+    hourly: 'precipitation', daily: 'sunrise,sunset,precipitation_probability_max,temperature_2m_max,temperature_2m_min',
     past_days: '1', forecast_days: '2', timeformat: 'unixtime',
     temperature_unit: 'fahrenheit', precipitation_unit: 'inch',
   });
@@ -62,6 +63,8 @@ async function fetchWeather(): Promise<Weather> {
     code: d.current.weather_code,
     precipIn: d.current.precipitation ?? 0,
     rainChance: d.daily.precipitation_probability_max?.[1] ?? null,
+    hiF: d.daily.temperature_2m_max?.[1] ?? null,
+    loF: d.daily.temperature_2m_min?.[1] ?? null,
     rain24In,
     days: (d.daily.sunrise as number[]).map((s, i) => ({ sunrise: s * 1000, sunset: d.daily.sunset[i] * 1000 })),
     fetchedAt: Date.now(),
@@ -138,3 +141,17 @@ export function skyState(wx: Weather | null, now: number): SkyState | null {
 
 export const gardenTime = (ms: number) =>
   new Date(ms).toLocaleTimeString('en-US', { timeZone: GARDEN.tz, hour: 'numeric', minute: '2-digit' }).toLowerCase().replace(' ', ' ');
+
+/* On/off switch for the moving weather (cast, rain, night tint), remembered per device. */
+const FX = 'wxEffects';
+const fxListeners = new Set<() => void>();
+export function effectsOn(): boolean { try { return localStorage.getItem(FX) !== 'off'; } catch { return true; } }
+export function setEffects(on: boolean) {
+  try { localStorage.setItem(FX, on ? 'on' : 'off'); } catch { /* ignore */ }
+  fxListeners.forEach((l) => l());
+}
+export function useEffectsOn(): boolean {
+  const [on, set] = useState(effectsOn);
+  useEffect(() => { const l = () => set(effectsOn()); fxListeners.add(l); return () => { fxListeners.delete(l); }; }, []);
+  return on;
+}

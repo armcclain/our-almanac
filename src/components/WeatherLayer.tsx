@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { gardenTime, skyState, useWeather, type SkyState } from '../lib/weather';
+import { gardenTime, setEffects, skyState, useEffectsOn, useWeather, type SkyState } from '../lib/weather';
 
 const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -13,22 +13,24 @@ export function WeatherLayer({ host }: { host: RefObject<HTMLElement | null> }) 
   const { wx, now } = useWeather();
   const s = skyState(wx, now);
   const size = useHostSize(host);
+  const fx = useEffectsOn();
 
   useEffect(() => {
     // the landing page reads these to change title colour and the cast
     const el = host.current; if (!el) return;
-    el.dataset.sky = s?.sky ?? '';
-    el.dataset.night = s?.night ? '1' : '';
+    // with effects off the scene keeps its daytime look; the arc and reading stay
+    el.dataset.sky = fx ? s?.sky ?? '' : '';
+    el.dataset.night = fx && s?.night ? '1' : '';
     return () => { delete el.dataset.sky; delete el.dataset.night; };
-  }, [host, s?.sky, s?.night]);
+  }, [host, s?.sky, s?.night, fx]);
 
   if (!s) return null;
   return (
     <>
       {size && <Arc s={s} w={size.w} h={size.h} band={size.band} />}
       <div className="wx-cast" aria-hidden="true" />
-      {s.sky === 'rain' && !reducedMotion() && size && <Rain w={size.w} h={size.h} heavy={s.heavy} night={s.night} />}
-      <WeatherCard s={s} wx={wx} />
+      {fx && s.sky === 'rain' && !reducedMotion() && size && <Rain w={size.w} h={size.h} heavy={s.heavy} night={s.night} />}
+      <WeatherCard s={s} wx={wx} fx={fx} />
     </>
   );
 }
@@ -51,14 +53,17 @@ function useHostSize(host: RefObject<HTMLElement | null>) {
    is the fraction of daylight (or darkness) elapsed, so noon is the top. */
 function Arc({ s, w, h, band }: { s: SkyState; w: number; h: number; band: number }) {
   const horizon = h - band * 0.18;
-  const cx = w / 2, rx = w * 0.44;
+  // phones: a wider arc whose ends run off the screen edges, so it isn't a tall narrow loop
+  const cx = w / 2, rx = w < 600 ? w * 0.62 : w * 0.44;
   // keep the top of the arc clear of the weather reading (which is relatively larger on phones)
-  const top = w < 600 ? 140 : Math.max(56, h * 0.09);
+  const top = w < 600 ? 205 : Math.max(56, h * 0.09);
   const ry = Math.max(40, horizon - top);
   const a = Math.PI * s.t;
   const x = cx - rx * Math.cos(a), y = horizon - ry * Math.sin(a);
   const r = Math.max(14, Math.min(30, w * 0.018));
-  const end = (side: -1 | 1) => ({ x: cx + side * rx, y: horizon - 14 });
+  // sunrise/sunset labels at the arc's ends, or at the screen edge when the ends are off screen
+  const end = (side: -1 | 1) => ({ x: Math.min(w - 10, Math.max(10, cx + side * rx)), y: horizon - 14 });
+  const anchor = (side: -1 | 1) => (cx + side * rx < 10 ? 'start' : cx + side * rx > w - 10 ? 'end' : 'middle');
   return (
     <svg className="wx-arc" width={w} height={h} aria-hidden="true">
       <defs>
@@ -72,11 +77,11 @@ function Arc({ s, w, h, band }: { s: SkyState; w: number; h: number; band: numbe
         </mask>
       </defs>
       <path className="wx-path" d={`M ${cx - rx} ${horizon} A ${rx} ${ry} 0 0 1 ${cx + rx} ${horizon}`} />
-      <text className="wx-tick" x={end(-1).x} y={end(-1).y} textAnchor="middle">{gardenTime(s.rise)}</text>
-      <text className="wx-tick" x={end(1).x} y={end(1).y} textAnchor="middle">{gardenTime(s.set)}</text>
+      <text className="wx-tick" x={end(-1).x} y={end(-1).y} textAnchor={anchor(-1)}>{gardenTime(s.rise)}</text>
+      <text className="wx-tick" x={end(1).x} y={end(1).y} textAnchor={anchor(1)}>{gardenTime(s.set)}</text>
       <circle cx={x} cy={y} r={r * 2.6} fill="url(#wx-glow)" className="wx-glow" />
       {s.night
-        ? <circle cx={x} cy={y} r={r} fill="#efe6cf" mask="url(#wx-crescent)" className="wx-body" />
+        ? <circle cx={x} cy={y} r={r} fill="#efe6cf" stroke="#2b2a24" strokeOpacity=".35" strokeWidth="1.2" mask="url(#wx-crescent)" className="wx-body" />
         : <circle cx={x} cy={y} r={r} fill="#e3b85c" stroke="#2b2a24" strokeWidth="1.2" className="wx-body" />}
     </svg>
   );
@@ -116,22 +121,45 @@ function Rain({ w, h, heavy, night }: { w: number; h: number; heavy: boolean; ni
   return <canvas ref={ref} className="wx-rain" style={{ width: w, height: h }} aria-hidden="true" />;
 }
 
-function WeatherCard({ s, wx }: { s: SkyState; wx: ReturnType<typeof useWeather>['wx'] }) {
+function WeatherCard({ s, wx, fx }: { s: SkyState; wx: ReturnType<typeof useWeather>['wx']; fx: boolean }) {
   if (!wx) return null;
   const chance = wx.rainChance;
   const fell = wx.rain24In;
   return (
     <div className="wx-card" role="status" aria-label="Weather in the garden">
+      <div className="wx-head">Your microclimate forecast for today</div>
       <div className="wx-now">
         <span className="wx-temp">{Math.round(wx.tempF)}°</span>
         <span className="wx-cond">{s.label}</span>
       </div>
-      <div className="wx-line">
-        {chance == null ? '' : chance < 10 ? 'No rain expected today' : `${chance}% chance of rain today`}
-      </div>
+      {wx.hiF != null && wx.loF != null && (
+        <div className="wx-hilo">High {Math.round(wx.hiF)}° · Low {Math.round(wx.loF)}°</div>
+      )}
+      {chance != null && (
+        <div className="wx-line wx-precip">
+          <Drop pct={chance} />
+          {chance < 10 ? 'No rain expected today' : `${chance}% chance of rain today`}
+        </div>
+      )}
       <div className="wx-line">
         {fell < 0.005 ? 'Dry for the last 24 hours' : `${fell < 1 ? fell.toFixed(2) : fell.toFixed(1)} in. of rain in the last 24 hours`}
       </div>
+      <button className="wx-toggle" role="switch" aria-checked={fx} onClick={() => setEffects(!fx)}>
+        Weather effects {fx ? 'on' : 'off'}
+      </button>
     </div>
+  );
+}
+
+/* Precipitation indicator: a raindrop filled from the bottom to today's chance of rain. */
+function Drop({ pct }: { pct: number }) {
+  const p = Math.max(0, Math.min(100, pct));
+  const fillTop = 2 + 20 * (1 - p / 100); // drop spans y 2–22
+  return (
+    <svg className="wx-drop" viewBox="0 0 16 24" width="13" height="19" aria-hidden="true">
+      <defs><clipPath id="wx-drop-clip"><path d="M8 2 C8 2 2 10 2 15 a6 6 0 0 0 12 0 C14 10 8 2 8 2 Z" /></clipPath></defs>
+      <rect x="0" y={fillTop} width="16" height="24" fill="#5c7f9a" clipPath="url(#wx-drop-clip)" />
+      <path d="M8 2 C8 2 2 10 2 15 a6 6 0 0 0 12 0 C14 10 8 2 8 2 Z" fill="none" stroke="currentColor" strokeWidth="1.3" />
+    </svg>
   );
 }

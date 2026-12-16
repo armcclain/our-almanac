@@ -12,7 +12,7 @@ import { WeatherLayer } from './WeatherLayer';
  * grass at any width: x is where along the bed they stand, and the scene's
  * grass line sits ~17.5% up from the image bottom.
  */
-const SPOTS: Record<string, number> = { abby: 46, kyle: 62 };
+const SPOTS: Record<string, number> = { abby: 45, kyle: 62 };
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function Landing() {

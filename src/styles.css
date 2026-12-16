@@ -450,6 +450,8 @@ select, .filter, .form select, .timing-row select {
   .band-fill.r { display: none; }
   .band-fill.l { width: calc(100% - var(--scene-w) + .4 * var(--scene-w) / 100); }
   .scene-art { clip-path: inset(0 0 0 .33%); }
+  /* the ladybug flies over the open ground on the left, ~12% across the screen, clear of the title */
+  .garden-band .scene-ladybug { left: calc(var(--scene-w) - 88vw); }
 }
 .scene img { user-select: none; -webkit-user-drag: none; }
 .scene-worm { position: absolute; left: 14.33%; top: 91.78%; width: 6.79%; }
@@ -479,9 +481,9 @@ select, .filter, .form select, .timing-row select {
 .landing { position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; background: var(--paper); }
 .landing .garden-band { position: absolute; left: 0; right: 0; bottom: 0; }
 /* title block centred on the screen, unless a short window would put it on the
-   gnomes' hats (gnome tops sit ~23% of the scene width above the screen bottom) */
+   gnomes' hats (gnome tops sit ~27% of the scene width above the screen bottom) */
 .landing-title { position: absolute; z-index: 1; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; padding: 0 20px; }
-.landing-title { top: min(50%, calc(100vh - var(--scene-w) * .2334 - 80px)); top: min(50%, calc(100svh - var(--scene-w) * .2334 - 80px)); }
+.landing-title { top: min(50%, calc(100vh - var(--scene-w) * .274 - 80px)); top: min(50%, calc(100svh - var(--scene-w) * .274 - 80px)); }
 /* tall narrow screens: centred unless that would put it on the flower heads,
    in which case it sits just above the scene (the tallest plants reach ~90% of its height) */
 @media (max-aspect-ratio: 3/4) { .landing-title { top: min(50%, calc(100svh - var(--scene-w) * .506 - 60px)); } }
@@ -493,7 +495,7 @@ select, .filter, .form select, .timing-row select {
 
 /* gnomes stand on the grass (the grass line is ~17.5% up from the painting's bottom) */
 .scene-gnome {
-  position: absolute; bottom: 17.5%; width: clamp(90px, 10%, 200px); line-height: normal;
+  position: absolute; bottom: 17.5%; width: clamp(100px, 13%, 260px); line-height: normal;
   transform: translateX(-50%); padding: 0; border: 0; background: none; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -559,6 +561,14 @@ select, .filter, .form select, .timing-row select {
 .wx-cond { font: italic clamp(16px, 1.5vw, 20px)/1.2 var(--font-display); color: var(--ink-2); }
 .wx-line { font: italic 14px/1.45 var(--font-display); color: var(--ink-2); }
 .wx-now + .wx-line { margin-top: 6px; }
+.wx-hilo { font: italic 15px/1.3 var(--font-display); color: var(--ink-2); margin-top: 4px; }
+.wx-toggle { pointer-events: auto; margin-top: 8px; padding: 6px 0; border: 0; background: none; cursor: pointer; font: 500 12px/1 var(--font-body); color: var(--ink-2); text-decoration: underline; text-decoration-color: rgba(0,0,0,.25); text-underline-offset: 3px; }
+.wx-toggle:hover, .wx-toggle:focus-visible { color: var(--ink); text-decoration-color: currentColor; }
+.landing[data-night="1"] .wx-hilo, .landing[data-night="1"] .wx-toggle { color: rgba(243, 238, 227, .78); }
+.wx-head { font: italic 13px/1.3 var(--font-display); color: var(--ink-2); margin-bottom: 4px; }
+.wx-precip { display: flex; align-items: center; gap: 6px; }
+.wx-drop { flex: none; color: var(--ink-2); }
+.landing[data-night="1"] .wx-head, .landing[data-night="1"] .wx-drop { color: rgba(243, 238, 227, .78); }
 
 /* overcast: muted, sun behind cloud */
 .landing[data-sky="overcast"] .wx-cast { background: rgba(140, 140, 136, .2); }

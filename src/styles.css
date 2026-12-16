@@ -438,6 +438,9 @@ select, .filter, .form select, .timing-row select {
   position: absolute; bottom: 0; width: var(--w); aspect-ratio: 2400 / 1350;
   left: max(min(0px, 50vw - 0.515 * var(--w)), 100vw - var(--w));
 }
+.scene-worm { position: absolute; left: 14.33%; top: 91.78%; width: 6.79%; user-select: none; -webkit-user-drag: none; }
+/* when the scene is cropped (narrower than 860px) the worm moves to the middle of the frame */
+@media (max-width: 859px) { .scene-worm { left: 48.1%; } }
 .scene-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
 
 .scene-gnome {
@@ -490,7 +493,11 @@ select, .filter, .form select, .timing-row select {
 .page > main { flex: 1 0 auto; width: 100%; }
 .garden-floor { margin-top: 48px; line-height: 0; overflow: hidden; }
 /* on phones the scene is shown wider than the screen and cropped, like the landing page */
-.garden-floor img { display: block; width: max(100%, min(860px, 160vw)); margin-left: max(min(0px, 50% - 0.515 * max(100vw, min(860px, 160vw))), 100% - max(100vw, min(860px, 160vw))); user-select: none; -webkit-user-drag: none; }
+.garden-floor .scene {
+  --w: max(100vw, min(860px, 160vw));
+  position: relative; bottom: auto; left: 0; width: var(--w);
+  margin-left: max(min(0px, 50vw - 0.515 * var(--w)), 100vw - var(--w));
+}
 /* the footer continues the soil from the bottom of the painting */
 .soil { background: #4a2d27; color: #f3eee3; }
 .soil .footer { border-top: 0; padding-top: 4px; }
@@ -498,3 +505,10 @@ select, .filter, .form select, .timing-row select {
 .soil .textlink { color: #f3eee3; }
 .soil .footer .sync.err { color: #f0a58a; }
 .soil .textlink:hover, .soil .textlink:focus-visible { color: #fff; text-decoration-color: currentColor; }
+
+/* ---------- connect (first screen on a new device) ---------- */
+.connect-form { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 22px auto 0; max-width: 460px; }
+.connect-form input { flex: 1 1 220px; min-width: 0; font: 16px var(--font-body); padding: 10px 12px; border: 1px solid var(--rule); background: #fbf8f1; border-radius: 0; }
+.connect-form .btn { flex: none; min-height: 44px; }
+.connect-err { color: #a0412a; margin: 10px 0 0; font-size: 14px; }
+.connect-skip { margin-top: 14px; font-size: 13px; }

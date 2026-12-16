@@ -125,6 +125,8 @@ let state: StoreState = {
   lastSync: '',
 };
 const listeners = new Set<() => void>();
+export const getState = () => state;
+
 function set(patch: Partial<StoreState>) {
   state = { ...state, ...patch };
   listeners.forEach((l) => l());

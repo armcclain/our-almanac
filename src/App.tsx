@@ -6,8 +6,9 @@ import { HarvestTracker } from './components/HarvestTracker';
 import { SettingsView } from './components/SettingsView';
 import { GardenLog } from './components/GardenLog';
 import { Landing } from './components/Landing';
+import { Connect, needsConnect } from './components/Connect';
 import { GnomeAvatar } from './components/GnomeAvatar';
-import scene from './assets/landing-scene.webp';
+import { GardenScene } from './components/GardenScene';
 import { setGardener, useGardener } from './lib/gardeners';
 
 /** Hash routes keep the app working at any GitHub Pages sub-path with no server rewrites. */
@@ -26,10 +27,12 @@ export function App() {
   const [view, id, tab] = useRoute();
   const { mode, syncing, pending, error } = useStore();
   const me = useGardener();
+  const [connecting, setConnecting] = useState(needsConnect);
   const section = view === 'harvest' ? 'harvest' : view === 'settings' ? 'settings' : view === 'log' ? 'log' : 'packets';
   const status = mode === 'demo' ? 'demo · local only'
     : error ? error : syncing ? 'syncing…' : pending ? `${pending} to upload` : 'synced';
 
+  if (connecting) return <Connect onDone={() => setConnecting(false)} />;
   if (!me) return <Landing />;
 
   return (
@@ -58,7 +61,7 @@ export function App() {
           : view === 'settings' ? <SettingsView />
           : <Catalog />}
       </main>
-      <div className="garden-floor" aria-hidden="true"><img src={scene} alt="" /></div>
+      <div className="garden-floor" aria-hidden="true"><GardenScene /></div>
       <div className="soil">
       <footer className="footer">
         <span className="footer-me">

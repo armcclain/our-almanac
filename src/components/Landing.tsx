@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { GARDENERS, setGardener } from '../lib/gardeners';
 import { GnomeAvatar } from './GnomeAvatar';
-import scene from '../assets/landing-scene.webp';
+import { GardenScene } from './GardenScene';
 
 /*
  * First screen on a device: the garden scene, with the gnomes standing on the
@@ -29,8 +29,7 @@ export function Landing() {
         <h1>Mt. Pleasant Seed Co.</h1>
         <p className="landing-q">Who’s in the garden today?</p>
       </div>
-      <div className="scene">
-        <img className="scene-art" src={scene} alt="" />
+      <GardenScene>
         {GARDENERS.map((g, i) => (
           <button
             key={g.id}
@@ -44,7 +43,7 @@ export function Landing() {
             <span className="name">{g.name}</span>
           </button>
         ))}
-      </div>
+      </GardenScene>
     </div>
   );
 }

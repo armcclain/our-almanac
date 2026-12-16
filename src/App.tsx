@@ -40,7 +40,6 @@ export function App() {
       <header className="topbar">
         <div className="topbar-inner">
           <a href="#/" className="brand" aria-label="Mt. Pleasant Seed Co. home">
-            <span className="brand-gnome" title={`Gardening as ${me.name}`}><GnomeAvatar who={me.id} size={42} /></span>
             <span className="wordmark">Mt. Pleasant Seed Co.<small>Abby &amp; Kyle’s garden</small></span>
           </a>
           <nav className="nav">
@@ -61,7 +60,12 @@ export function App() {
           : view === 'settings' ? <SettingsView />
           : <Catalog />}
       </main>
-      <div className="garden-floor" aria-hidden="true"><GardenScene /></div>
+      <div className="garden-floor">
+        <GardenScene>
+          {/* today's gardener, standing in the grass as large as the painting allows */}
+          <div className="floor-gnome" title={`Gardening as ${me.name}`}><GnomeAvatar who={me.id} size={200} /></div>
+        </GardenScene>
+      </div>
       <div className="soil">
       <footer className="footer">
         <span className="footer-me">

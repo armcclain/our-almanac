@@ -4,9 +4,7 @@ import { useEffect, useState } from 'react';
  * Weather for the garden (Mt. Pleasant, DC) from Open-Meteo: free, no key,
  * CORS-enabled. Times come back as Unix seconds, so sun maths is independent of
  * the device's time zone; labels are formatted in the garden's zone.
- *
- * Preview any condition with the URL, e.g. mtpleasantseed.com/?weather=rain&time=night
- *   weather = clear | overcast | fog | rain      time = day | night | dawn | dusk
+
  */
 export const GARDEN = { lat: 38.931, lon: -77.0386, tz: 'America/New_York', name: 'Mt. Pleasant' };
 const CACHE = 'wx:v2';
@@ -75,10 +73,9 @@ function readCache(): Weather | null {
   try { return JSON.parse(localStorage.getItem(CACHE) || 'null'); } catch { return null; }
 }
 
-/** Cached weather (refreshed every 20 min) plus a clock that ticks each minute for the sun. */
-export function useWeather(): { wx: Weather | null; now: number } {
+/** Cached weather, refreshed every 20 minutes. */
+export function useWeather(): { wx: Weather | null } {
   const [wx, setWx] = useState<Weather | null>(readCache);
-  const [now, setNow] = useState(Date.now());
   useEffect(() => {
     let alive = true;
     const load = () => {
@@ -90,68 +87,7 @@ export function useWeather(): { wx: Weather | null; now: number } {
     };
     load();
     const a = setInterval(load, 5 * 60 * 1000);
-    const b = setInterval(() => setNow(Date.now()), 60 * 1000);
-    return () => { alive = false; clearInterval(a); clearInterval(b); };
+    return () => { alive = false; clearInterval(a); };
   }, []);
-  return { wx, now };
-}
-
-export interface SkyState {
-  sky: Sky;
-  label: string;
-  night: boolean;
-  /** 0 at sunrise (or sunset, at night) → 1 at sunset (or the next sunrise) */
-  t: number;
-  rise: number; set: number;  // the current arc's ends (ms)
-  heavy: boolean;
-}
-
-/** Where the sun (or moon) is and what the sky looks like, with URL overrides for previewing. */
-export function skyState(wx: Weather | null, now: number): SkyState | null {
-  const params = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
-  const forceSky = params.get('weather') as Sky | null;
-  const forceTime = params.get('time');
-  if (!wx && !forceSky && !forceTime) return null;
-
-  // fallback days if previewing without data: 7:00–17:00 today in local time
-  const base = new Date(now); base.setHours(0, 0, 0, 0);
-  const day = (o: number) => ({ sunrise: base.getTime() + o * 864e5 + 7 * 36e5, sunset: base.getTime() + o * 864e5 + 17 * 36e5 });
-  const [y, t0, t1] = wx?.days?.length === 3 ? wx.days : [day(-1), day(0), day(1)];
-
-  let at = now;
-  if (forceTime === 'day') at = (t0.sunrise + t0.sunset) / 2;
-  if (forceTime === 'dawn') at = t0.sunrise + (t0.sunset - t0.sunrise) * 0.12;
-  if (forceTime === 'dusk') at = t0.sunrise + (t0.sunset - t0.sunrise) * 0.9;
-  if (forceTime === 'night') at = t0.sunset + (t1.sunrise - t0.sunset) * 0.35;
-
-  let night: boolean, rise: number, set: number;
-  if (at < t0.sunrise) { night = true; rise = y.sunset; set = t0.sunrise; }
-  else if (at > t0.sunset) { night = true; rise = t0.sunset; set = t1.sunrise; }
-  else { night = false; rise = t0.sunrise; set = t0.sunset; }
-
-  const d = wx ? describe(wx.code) : { sky: 'clear' as Sky, label: 'Clear' };
-  const sky = forceSky ?? d.sky;
-  const label = forceSky ? describe({ clear: 0, overcast: 3, fog: 45, rain: 63 }[forceSky] ?? 0).label : d.label;
-  return {
-    sky, label, night, rise, set,
-    t: Math.min(1, Math.max(0, (at - rise) / (set - rise))),
-    heavy: (wx?.precipIn ?? 0) >= 0.1 || /Heavy|Thunder/.test(label),
-  };
-}
-
-export const gardenTime = (ms: number) =>
-  new Date(ms).toLocaleTimeString('en-US', { timeZone: GARDEN.tz, hour: 'numeric', minute: '2-digit' }).toLowerCase().replace(' ', ' ');
-
-/* On/off switch for the moving weather (cast, rain, night tint), remembered per device. */
-const FX = 'wxEffects';
-const fxListeners = new Set<() => void>();
-export function effectsOn(): boolean { try { return localStorage.getItem(FX) !== 'off'; } catch { return true; } }
-export function setEffects(on: boolean) {
-  try { localStorage.setItem(FX, on ? 'on' : 'off'); } catch { /* ignore */ }
-  fxListeners.forEach((l) => l());
-}
-export function useEffectsOn(): boolean {
-  const [on, set] = useState(effectsOn);
-  useEffect(() => { const l = () => set(effectsOn()); fxListeners.add(l); return () => { fxListeners.delete(l); }; }, []);
-  return on;
+  return { wx };
 }

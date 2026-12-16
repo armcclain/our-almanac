@@ -418,41 +418,21 @@ select, .filter, .form select, .timing-row select {
 
 /* ---------- the garden scene (landing page and the foot of every page) ---------- */
 :root {
-  /* Scene width.
-     Computers: as wide as the screen, but never taller than it, so the whole
-     painting (flower heads included) is always in view; on wide, short windows
-     it is narrower than the screen and the grass and soil carry on to the edges.
-     Phones: 1.6× the screen width (max 860px), cropped. */
-  --scene-w: max(min(100vw, 177.78vh), min(860px, 160vw));
-  --scene-w: max(min(100vw, 177.78svh), min(860px, 160vw));
+  /* Scene width: always the full screen width on computers (the page grows
+     taller instead of cropping); on phones 1.6× the screen width (max 860px),
+     cropped around --scene-c. */
+  --scene-w: max(100vw, min(860px, 160vw));
   --scene-c: .5;   /* which point of the painting sits at the centre of the screen */
 }
 @media (max-width: 859px) { :root { --scene-c: .515; } } /* phones: between the garlic and the tall flower */
 
 .garden-band { position: relative; height: calc(var(--scene-w) * .5625); overflow: hidden; line-height: 0; }
-/* grass-and-soil strips that extend the painting sideways when it is narrower than the screen */
-/* only as wide as the gap beside the painting, plus the 0.33% edge trimmed off it (none at all when there is no gap) */
-.band-fill { position: absolute; top: 0; bottom: 0; width: calc(max(0px, (100% - var(--scene-w)) / 2) + min(.4 * var(--scene-w) / 100, max(0px, (100% - var(--scene-w)) * 1000))); background-repeat: repeat-x; background-size: auto 100%; }
-.band-fill.l { left: 0; background-position: left bottom; }
-.band-fill.r { right: 0; background-position: right bottom; }
 .scene {
   position: absolute; bottom: 0; width: var(--scene-w); aspect-ratio: 2400 / 1350;
-  /* centred when narrower than the screen; otherwise cropped around --scene-c without exposing an edge */
-  left: min(max(0px, (100% - var(--scene-w)) / 2), max(min(0px, 100% - var(--scene-w)), 50% - var(--scene-c) * var(--scene-w)));
+  /* full width on computers; on phones cropped around --scene-c without exposing an edge */
+  left: max(min(0px, 100% - var(--scene-w)), 50% - var(--scene-c) * var(--scene-w));
 }
 .scene-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
-/* trim the painting's outermost pixels (soft edge from the export) where the side strips take over */
-/* Wide, short windows (painting narrower than the screen): pin the painting to
-   the right edge so the tall flower meets the screen edge as it does on a laptop,
-   and extend the grass and soil leftwards only. */
-@media (min-width: 860px) and (min-aspect-ratio: 1601/900) {
-  .scene { left: auto; right: 0; }
-  .band-fill.r { display: none; }
-  .band-fill.l { width: calc(100% - var(--scene-w) + .4 * var(--scene-w) / 100); }
-  .scene-art { clip-path: inset(0 0 0 .33%); }
-  /* the ladybug flies over the open ground on the left, ~12% across the screen, clear of the title */
-  .garden-band .scene-ladybug { left: calc(var(--scene-w) - 88vw); }
-}
 .scene img { user-select: none; -webkit-user-drag: none; }
 .scene-worm { position: absolute; left: 14.33%; top: 91.78%; width: 6.79%; }
 /* when the scene is cropped (phones) the worm moves to the middle of the frame */
@@ -478,24 +458,28 @@ select, .filter, .form select, .timing-row select {
 }
 
 /* ---------- landing page ---------- */
-.landing { position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; background: var(--paper); }
-.landing .garden-band { position: absolute; left: 0; right: 0; bottom: 0; }
+/* at least one screen tall; taller (scrolls) when the full-width painting plus the soil strip is taller than the window */
+.landing { --strip: 40px; position: relative; min-height: max(100vh, calc(var(--scene-w) * .5625 + var(--strip))); min-height: max(100svh, calc(var(--scene-w) * .5625 + var(--strip))); overflow: hidden; background: var(--paper); }
+/* the painting sits on a strip of soil that holds the weather-effects switch */
+.landing .garden-band { position: absolute; left: 0; right: 0; bottom: var(--strip); }
+.landing::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--strip) + 2px); background: #4a2d27; }
 /* title block centred on the screen, unless a short window would put it on the
    gnomes' hats (gnome tops sit ~27% of the scene width above the screen bottom) */
 .landing-title { position: absolute; z-index: 1; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; padding: 0 20px; }
-.landing-title { top: min(50%, calc(100vh - var(--scene-w) * .274 - 80px)); top: min(50%, calc(100svh - var(--scene-w) * .274 - 80px)); }
+.landing-title { top: min(50%, calc(100% - var(--strip) - var(--scene-w) * .261 - 80px)); }
 /* tall narrow screens: centred unless that would put it on the flower heads,
    in which case it sits just above the scene (the tallest plants reach ~90% of its height) */
-@media (max-aspect-ratio: 3/4) { .landing-title { top: min(50%, calc(100svh - var(--scene-w) * .506 - 60px)); } }
+@media (max-aspect-ratio: 3/4) { .landing-title { top: min(50%, calc(100% - var(--strip) - var(--scene-w) * .506 - 60px)); } }
 /* short landscape phones: the title sits at the top */
 @media (max-height: 520px) { .landing-title { top: 16px; transform: none; } }
 /* balance avoids an orphaned "Co." when the name wraps on phones */
 .landing h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.1; text-wrap: balance; margin: 0; }
 .landing-q { font: italic 20px/1.4 var(--font-display); color: var(--ink-2); margin: 10px 0 0; }
 
-/* gnomes stand on the grass (the grass line is ~17.5% up from the painting's bottom) */
+/* gnomes stand in the grass: under them the grass band runs ~15–18% up from the painting's
+   bottom, so feet go at ~15.2% (the drawings have a little space below the feet) */
 .scene-gnome {
-  position: absolute; bottom: 17.5%; width: clamp(100px, 13%, 260px); line-height: normal;
+  position: absolute; bottom: 15.2%; width: clamp(100px, 13%, 260px); line-height: normal;
   transform: translateX(-50%); padding: 0; border: 0; background: none; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -503,7 +487,8 @@ select, .filter, .form select, .timing-row select {
 .scene-gnome .gnome, .scene-gnome .gnome-img { width: 100% !important; height: auto !important; }
 .scene-gnome .gnome-img { aspect-ratio: 1 / 1.35; }
 .scene-gnome .name {
-  position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+  /* names start just below the grass (~1.5% of the painting's height under the feet), so they sit wholly on the soil */
+  position: absolute; top: calc(100% + var(--scene-w) * .012); left: 50%; transform: translateX(-50%);
   font: 600 clamp(14px, 1.4vw, 19px)/1 var(--font-display); color: #f3eee3; white-space: nowrap;
 }
 /* still until hovered; hover = small hops; click = one big jump, then the app opens */
@@ -562,9 +547,10 @@ select, .filter, .form select, .timing-row select {
 .wx-line { font: italic 14px/1.45 var(--font-display); color: var(--ink-2); }
 .wx-now + .wx-line { margin-top: 6px; }
 .wx-hilo { font: italic 15px/1.3 var(--font-display); color: var(--ink-2); margin-top: 4px; }
-.wx-toggle { pointer-events: auto; margin-top: 8px; padding: 6px 0; border: 0; background: none; cursor: pointer; font: 500 12px/1 var(--font-body); color: var(--ink-2); text-decoration: underline; text-decoration-color: rgba(0,0,0,.25); text-underline-offset: 3px; }
-.wx-toggle:hover, .wx-toggle:focus-visible { color: var(--ink); text-decoration-color: currentColor; }
-.landing[data-night="1"] .wx-hilo, .landing[data-night="1"] .wx-toggle { color: rgba(243, 238, 227, .78); }
+/* centred in the soil strip at the bottom of the landing page */
+.wx-toggle { position: absolute; z-index: 4; left: 50%; transform: translateX(-50%); bottom: 4px; min-height: 32px; padding: 6px 10px; border: 0; background: none; cursor: pointer; font: 500 12px/1 var(--font-body); color: rgba(243, 238, 227, .75); text-decoration: underline; text-decoration-color: rgba(243, 238, 227, .35); text-underline-offset: 3px; }
+.wx-toggle:hover, .wx-toggle:focus-visible { color: #f3eee3; text-decoration-color: currentColor; }
+.landing[data-night="1"] .wx-hilo { color: rgba(243, 238, 227, .78); }
 .wx-head { font: italic 13px/1.3 var(--font-display); color: var(--ink-2); margin-bottom: 4px; }
 .wx-precip { display: flex; align-items: center; gap: 6px; }
 .wx-drop { flex: none; color: var(--ink-2); }
@@ -587,3 +573,4 @@ select, .filter, .form select, .timing-row select {
 .landing[data-night="1"] .wx-path { stroke: #f3eee3; stroke-opacity: .35; }
 .landing[data-night="1"] .wx-tick { fill: rgba(243, 238, 227, .6); }
 .landing[data-night="1"] .wx-arc { z-index: 3; } /* the moon glows over the night cast */
+

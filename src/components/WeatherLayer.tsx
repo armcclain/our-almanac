@@ -30,7 +30,11 @@ export function WeatherLayer({ host }: { host: RefObject<HTMLElement | null> }) 
       {size && <Arc s={s} w={size.w} h={size.h} band={size.band} />}
       <div className="wx-cast" aria-hidden="true" />
       {fx && s.sky === 'rain' && !reducedMotion() && size && <Rain w={size.w} h={size.h} heavy={s.heavy} night={s.night} />}
-      <WeatherCard s={s} wx={wx} fx={fx} />
+      <WeatherCard s={s} wx={wx} />
+      {/* at the bottom of the page, on the soil */}
+      <button className="wx-toggle" role="switch" aria-checked={fx} onClick={() => setEffects(!fx)}>
+        Weather effects {fx ? 'on' : 'off'}
+      </button>
     </>
   );
 }
@@ -121,7 +125,7 @@ function Rain({ w, h, heavy, night }: { w: number; h: number; heavy: boolean; ni
   return <canvas ref={ref} className="wx-rain" style={{ width: w, height: h }} aria-hidden="true" />;
 }
 
-function WeatherCard({ s, wx, fx }: { s: SkyState; wx: ReturnType<typeof useWeather>['wx']; fx: boolean }) {
+function WeatherCard({ s, wx }: { s: SkyState; wx: ReturnType<typeof useWeather>['wx'] }) {
   if (!wx) return null;
   const chance = wx.rainChance;
   const fell = wx.rain24In;
@@ -144,9 +148,6 @@ function WeatherCard({ s, wx, fx }: { s: SkyState; wx: ReturnType<typeof useWeat
       <div className="wx-line">
         {fell < 0.005 ? 'Dry for the last 24 hours' : `${fell < 1 ? fell.toFixed(2) : fell.toFixed(1)} in. of rain in the last 24 hours`}
       </div>
-      <button className="wx-toggle" role="switch" aria-checked={fx} onClick={() => setEffects(!fx)}>
-        Weather effects {fx ? 'on' : 'off'}
-      </button>
     </div>
   );
 }

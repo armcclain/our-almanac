@@ -443,7 +443,7 @@ select, .filter, .form select, .timing-row select {
 @keyframes wriggle { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 @media (prefers-reduced-motion: reduce) { .scene-link:hover img, .scene-link:focus-visible img { animation: none; } }
 /* when the scene is cropped (phones) the worm moves to the middle of the frame */
-@media (max-width: 859px) { .scene-worm { left: 48.1%; } }
+@media (max-width: 859px) { .scene-worm { left: 48.1%; } .scene-bone { left: 69%; } } /* the bone moves into the phone frame too, right of the worm */
 
 /* ladybug: flies a little in the open patch between the garlic and the tall flower
    (inside the phone crop too), below the title column */

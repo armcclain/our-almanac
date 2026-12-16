@@ -9,7 +9,8 @@ import { GNOMES, type Gnome } from '../lib/gardeners';
 export function GnomeAvatar({ who, size = 120, name = false }: { who: Gnome['id']; size?: number; name?: boolean }) {
   const { avatars, snap } = useStore();
   const g = GNOMES.find((x) => x.id === who)!;
-  const src = avatars[who] || snap.settings[`avatar_${who}`] || '';
+  // Drive thumbnails are stored at 800px; ask for 1600 so the large footer gnome stays sharp
+  const src = avatars[who] || (snap.settings[`avatar_${who}`] || '').replace(/sz=w\d+/, 'sz=w1600');
   return (
     <figure className="gnome" style={{ width: size }}>
       <div className="gnome-img" style={{ width: size, height: size * 1.35 }}>

@@ -2,8 +2,8 @@ import { GARDENERS, setGardener } from '../lib/gardeners';
 import { GardenScene } from './GardenScene';
 import { WeatherCard } from './WeatherCard';
 
-/* First screen on a device: title, the gardeners' names and today's forecast in one
-   column in the painting's open sky, so the whole page fits on one screen where possible. */
+/* First screen on a device: title and the gardeners' names centred on the screen,
+   today's forecast on the left above the crocuses. */
 export function Landing() {
   return (
     <div className="landing">
@@ -15,8 +15,8 @@ export function Landing() {
             <button key={g.id} className="name-pick" onClick={() => setGardener(g.id)}>{g.name}</button>
           ))}
         </div>
-        <WeatherCard />
       </div>
+      <WeatherCard />
       <GardenScene />
     </div>
   );

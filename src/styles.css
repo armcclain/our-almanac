@@ -434,6 +434,14 @@ select, .filter, .form select, .timing-row select {
 .scene-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
 .scene img { user-select: none; -webkit-user-drag: none; }
 .scene-worm { position: absolute; left: 14.33%; top: 91.78%; width: 6.79%; }
+.scene-bone { position: absolute; left: 90.79%; top: 92.15%; width: 7.42%; }
+.scene-link { display: block; cursor: pointer; }
+.scene-link img { display: block; width: 100%; height: auto; }
+/* a small wriggle on hover says "this does something" */
+.scene-link:hover img, .scene-link:focus-visible img { animation: wriggle .5s ease-in-out infinite alternate; }
+.scene-link:focus-visible { outline: 2px solid #f3eee3; outline-offset: 3px; }
+@keyframes wriggle { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .scene-link:hover img, .scene-link:focus-visible img { animation: none; } }
 /* when the scene is cropped (phones) the worm moves to the middle of the frame */
 @media (max-width: 859px) { .scene-worm { left: 48.1%; } }
 
@@ -452,13 +460,10 @@ select, .filter, .form select, .timing-row select {
 /* at least one screen tall; taller (scrolls) when the full-width painting is taller than the window */
 .landing { position: relative; min-height: max(100vh, calc(var(--scene-w) * .5625)); min-height: max(100svh, calc(var(--scene-w) * .5625)); overflow: hidden; background: var(--paper); }
 .landing .garden-band { position: absolute; left: 0; right: 0; bottom: 0; }
-/* title, names and forecast in one column, centred on the screen */
-.landing-title { position: absolute; z-index: 1; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; padding: 0 20px; }
+/* title and names centred on the screen, horizontally and vertically (the first screen, if the page is taller) */
+.landing-title { position: absolute; z-index: 1; left: 0; right: 0; top: 50vh; top: 50svh; transform: translateY(-50%); text-align: center; padding: 0 20px; }
 /* tall narrow screens: centred unless that would put it on the flower heads,
    in which case it sits just above the scene (the tallest plants reach ~90% of its height) */
-@media (max-aspect-ratio: 3/4) { .landing-title { top: min(50%, calc(100% - var(--scene-w) * .506 - 150px)); } }
-/* short landscape phones: the title sits at the top */
-@media (max-height: 520px) { .landing-title { top: 16px; transform: none; } }
 /* balance avoids an orphaned "Co." when the name wraps on phones */
 .landing h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.1; text-wrap: balance; margin: 0; }
 .landing-q { font: italic 20px/1.4 var(--font-display); color: var(--ink-2); margin: 10px 0 0; }
@@ -492,11 +497,14 @@ select, .filter, .form select, .timing-row select {
 .connect-skip { margin-top: 14px; font-size: 13px; }
 
 /* ---------- landing: today's forecast ---------- */
-.wx-card { margin-top: 26px; color: var(--ink); }
-.wx-now { display: flex; align-items: baseline; justify-content: center; gap: 10px; }
+/* forecast: on computers, on the left just above the crocuses (their tops sit ~44% of the
+   painting's height above its bottom); on phones, where the crocuses are cropped out, top left */
+.wx-card { position: absolute; z-index: 1; left: max(16px, 3.5vw); bottom: calc(var(--scene-w) * .5625 * .46); text-align: left; color: var(--ink); }
+@media (max-width: 859px) { .wx-card { bottom: auto; top: 16px; } }
+.wx-now { display: flex; align-items: baseline; gap: 10px; }
 .wx-temp { font: 600 clamp(30px, 3.4vw, 42px)/1 var(--font-display); }
 .wx-cond { font: italic clamp(16px, 1.5vw, 20px)/1.2 var(--font-display); color: var(--ink-2); }
 .wx-hilo { font: italic 15px/1.3 var(--font-display); color: var(--ink-2); margin-top: 4px; }
 .wx-line { font: italic 14px/1.45 var(--font-display); color: var(--ink-2); }
-.wx-precip { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.wx-precip { display: flex; align-items: center; gap: 6px; }
 .wx-drop { flex: none; color: var(--ink-2); }

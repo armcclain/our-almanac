@@ -94,3 +94,5 @@ Live at **https://mtpleasantseed.com** (repo still `armcclain/our-almanac`; the 
 - Verify the domain under GitHub → Settings (account) → Pages to prevent takeover.
 - A new domain is a new browser origin: each device needs the token re-entered and the gardener picked again; anything still unsynced on the old URL must be synced before switching.
 - The Drive folder keeps its original name "Seed Almanac covers"; the script finds it by name, so renaming it in Drive would orphan existing covers.
+
+**Clickable worm and bone:** in the seed bank sheet's `settings` tab, put a web address (starting with `https://`) in the `value` column of `link_worm` or `link_bone`. After the next sync, clicking that item in the garden painting opens the address in a new tab. Leave a value blank to make the item not clickable. On phones the bone is cropped out of the painting, so only the worm can be clicked there.

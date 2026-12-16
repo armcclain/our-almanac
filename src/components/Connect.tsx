@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { getConfig, getState, init, refresh, setConfig, useStore } from '../lib/store';
-import { GardenScene, TitleLadybug } from './GardenScene';
+import { GardenScene } from './GardenScene';
 
 /*
  * First screen on a new device, before the gardener picker: connect to the
@@ -44,7 +44,6 @@ export function Connect({ onDone }: { onDone: () => void }) {
   return (
     <div className="landing">
       <div className="landing-title connect">
-        <TitleLadybug />
         <h1>Mt. Pleasant Seed Co.</h1>
         <p className="landing-q">Connect this device to the garden.</p>
         <form className="connect-form" onSubmit={(e) => { e.preventDefault(); void connect(); }}>

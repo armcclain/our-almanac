@@ -437,37 +437,26 @@ select, .filter, .form select, .timing-row select {
 /* when the scene is cropped (phones) the worm moves to the middle of the frame */
 @media (max-width: 859px) { .scene-worm { left: 48.1%; } }
 
-/* ladybug: flies a little, on every screen */
-.scene-ladybug { position: absolute; left: 13.2%; top: 31%; width: 4.2%; animation: flutter 4.5s ease-in-out infinite; }
-.title-ladybug { display: none; }
-/* Tall phones: the ladybug would be cropped out of the scene, so it flies above
-   the title instead. Positioned off the title block so the title stays centred. */
-@media (max-width: 859px) and (min-height: 521px) {
-  .scene-ladybug { display: none; }
-  .title-ladybug {
-    --lb: clamp(44px, 13vw, 64px);
-    display: block; position: absolute; left: 50%; bottom: calc(100% + clamp(24px, 6vh, 64px));
-    width: var(--lb); margin-left: calc(var(--lb) / -2 - 18px);
-    animation: flutter 4.5s ease-in-out infinite;
-  }
-}
+/* ladybug: flies a little in the open patch between the garlic and the tall flower
+   (inside the phone crop too), below the title column */
+.scene-ladybug { position: absolute; left: 63%; top: 64%; width: 4.2%; min-width: 34px; animation: flutter 4.5s ease-in-out infinite; }
+/* page footers: that patch belongs to the gardener's gnome, so the ladybug keeps its painted spot */
+.garden-floor .scene-ladybug { left: 13.2%; top: 31%; }
 @keyframes flutter {
   0%, 100% { transform: translate(0, 0) rotate(-4deg); }
   50% { transform: translate(10px, -8px) rotate(3deg); }
 }
 
 /* ---------- landing page ---------- */
-@media (prefers-reduced-motion: reduce) { .scene-ladybug, .title-ladybug { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .scene-ladybug { animation: none !important; } }
 /* at least one screen tall; taller (scrolls) when the full-width painting is taller than the window */
 .landing { position: relative; min-height: max(100vh, calc(var(--scene-w) * .5625)); min-height: max(100svh, calc(var(--scene-w) * .5625)); overflow: hidden; background: var(--paper); }
 .landing .garden-band { position: absolute; left: 0; right: 0; bottom: 0; }
-/* title + names centred on the screen, unless a short window would put them on
-   the garlic (its leaves reach ~53% of the painting's height above the bottom) */
+/* title, names and forecast in one column, centred on the screen */
 .landing-title { position: absolute; z-index: 1; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; padding: 0 20px; }
-.landing-title { top: min(50%, calc(100% - var(--scene-w) * .298 - 90px)); }
 /* tall narrow screens: centred unless that would put it on the flower heads,
    in which case it sits just above the scene (the tallest plants reach ~90% of its height) */
-@media (max-aspect-ratio: 3/4) { .landing-title { top: min(50%, calc(100% - var(--scene-w) * .506 - 90px)); } }
+@media (max-aspect-ratio: 3/4) { .landing-title { top: min(50%, calc(100% - var(--scene-w) * .506 - 150px)); } }
 /* short landscape phones: the title sits at the top */
 @media (max-height: 520px) { .landing-title { top: 16px; transform: none; } }
 /* balance avoids an orphaned "Co." when the name wraps on phones */
@@ -503,11 +492,11 @@ select, .filter, .form select, .timing-row select {
 .connect-skip { margin-top: 14px; font-size: 13px; }
 
 /* ---------- landing: today's forecast ---------- */
-.wx-card { position: absolute; z-index: 4; top: clamp(14px, 3vh, 30px); left: clamp(16px, 3vw, 40px); text-align: left; color: var(--ink); }
-.wx-now { display: flex; align-items: baseline; gap: 10px; }
+.wx-card { margin-top: 26px; color: var(--ink); }
+.wx-now { display: flex; align-items: baseline; justify-content: center; gap: 10px; }
 .wx-temp { font: 600 clamp(30px, 3.4vw, 42px)/1 var(--font-display); }
 .wx-cond { font: italic clamp(16px, 1.5vw, 20px)/1.2 var(--font-display); color: var(--ink-2); }
 .wx-hilo { font: italic 15px/1.3 var(--font-display); color: var(--ink-2); margin-top: 4px; }
 .wx-line { font: italic 14px/1.45 var(--font-display); color: var(--ink-2); }
-.wx-precip { display: flex; align-items: center; gap: 6px; }
+.wx-precip { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .wx-drop { flex: none; color: var(--ink-2); }

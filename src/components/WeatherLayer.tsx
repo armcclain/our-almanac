@@ -28,12 +28,11 @@ export function WeatherLayer({ host }: { host: RefObject<HTMLElement | null> }) 
   return (
     <>
       {size && <Arc s={s} w={size.w} h={size.h} band={size.band} />}
-      <div className="wx-cast" aria-hidden="true" />
       {fx && s.sky === 'rain' && !reducedMotion() && size && <Rain w={size.w} h={size.h} heavy={s.heavy} night={s.night} />}
       <WeatherCard s={s} wx={wx} />
       {/* at the bottom of the page, on the soil */}
-      <button className="wx-toggle" role="switch" aria-checked={fx} onClick={() => setEffects(!fx)}>
-        Weather effects {fx ? 'on' : 'off'}
+      <button className="wx-toggle" role="switch" aria-checked={fx} aria-label="Microclimate weather effects" onClick={() => setEffects(!fx)}>
+        Microclimate {fx ? 'on' : 'off'}
       </button>
     </>
   );
@@ -131,7 +130,6 @@ function WeatherCard({ s, wx }: { s: SkyState; wx: ReturnType<typeof useWeather>
   const fell = wx.rain24In;
   return (
     <div className="wx-card" role="status" aria-label="Weather in the garden">
-      <div className="wx-head">Your microclimate forecast for today</div>
       <div className="wx-now">
         <span className="wx-temp">{Math.round(wx.tempF)}°</span>
         <span className="wx-cond">{s.label}</span>

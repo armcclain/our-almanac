@@ -491,6 +491,11 @@ select, .filter, .form select, .timing-row select {
   position: absolute; top: calc(100% + var(--scene-w) * .012); left: 50%; transform: translateX(-50%);
   font: 600 clamp(14px, 1.4vw, 19px)/1 var(--font-display); color: #f3eee3; white-space: nowrap;
 }
+/* where each gnome stands, in % across the painting: closer together on
+   computers; spread a little on phones so the two don't touch at their minimum size */
+.gnome-abby { left: 49.5%; }
+.gnome-kyle { left: 60.5%; }
+@media (max-width: 859px) { .gnome-abby { left: 45%; } .gnome-kyle { left: 62%; } }
 /* still until hovered; hover = small hops; click = one big jump, then the app opens */
 .scene-gnome:hover .body, .scene-gnome:focus-visible .body { animation: hop .9s ease-in-out infinite; }
 .scene-gnome:focus-visible { outline: none; }

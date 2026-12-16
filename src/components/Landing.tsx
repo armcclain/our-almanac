@@ -8,11 +8,9 @@ import { WeatherLayer } from './WeatherLayer';
  * First screen on a device: the garden scene, with the gnomes standing on the
  * grass. Clicking one plays a hop, then signs in as that gardener.
  *
- * Gnome positions are percentages of the scene image, so they stay on the
- * grass at any width: x is where along the bed they stand, and the scene's
- * grass line sits ~17.5% up from the image bottom.
+ * Gnome positions are percentages of the scene image (set in styles.css,
+ * .gnome-abby / .gnome-kyle), so they stay on the grass at any width.
  */
-const SPOTS: Record<string, number> = { abby: 45, kyle: 62 };
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function Landing() {
@@ -37,8 +35,7 @@ export function Landing() {
         {GARDENERS.map((g) => (
           <button
             key={g.id}
-            className={`scene-gnome ${chosen === g.id ? 'jump' : ''}`}
-            style={{ left: `${SPOTS[g.id]}%` }}
+            className={`scene-gnome gnome-${g.id} ${chosen === g.id ? 'jump' : ''}`}
             onClick={() => pick(g.id)}
             aria-label={`Continue as ${g.name}`}
           >

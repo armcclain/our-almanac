@@ -11,7 +11,7 @@ import scene from '../assets/landing-scene.webp';
  * grass at any width: x is where along the bed they stand, and the scene's
  * grass line sits ~17.5% up from the image bottom.
  */
-const SPOTS: Record<string, number> = { abby: 50, kyle: 62 };
+const SPOTS: Record<string, number> = { abby: 47, kyle: 61 };
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function Landing() {

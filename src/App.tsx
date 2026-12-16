@@ -7,6 +7,7 @@ import { SettingsView } from './components/SettingsView';
 import { GardenLog } from './components/GardenLog';
 import { Landing } from './components/Landing';
 import { GnomeAvatar } from './components/GnomeAvatar';
+import scene from './assets/landing-scene.webp';
 import { setGardener, useGardener } from './lib/gardeners';
 
 /** Hash routes keep the app working at any GitHub Pages sub-path with no server rewrites. */
@@ -32,7 +33,7 @@ export function App() {
   if (!me) return <Landing />;
 
   return (
-    <>
+    <div className="page">
       <header className="topbar">
         <div className="topbar-inner">
           <a href="#/" className="brand" aria-label="Mt. Pleasant Seed Co. home">
@@ -57,6 +58,8 @@ export function App() {
           : view === 'settings' ? <SettingsView />
           : <Catalog />}
       </main>
+      <div className="garden-floor" aria-hidden="true"><img src={scene} alt="" /></div>
+      <div className="soil">
       <footer className="footer">
         <span className="footer-me">
           Gardening as {me.name}
@@ -64,6 +67,7 @@ export function App() {
         </span>
         <span className={`sync ${error ? 'err' : ''}`}>{status}</span>
       </footer>
-    </>
+      </div>
+    </div>
   );
 }

@@ -417,21 +417,26 @@ select, .filter, .form select, .timing-row select {
 .form .actions .textlink { align-self: center; margin-right: 6px; }
 
 /* ---------- landing: garden scene ---------- */
-.landing { position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; background: var(--paper); }
-.landing-title { position: relative; z-index: 1; text-align: center; padding: clamp(48px, 12vh, 140px) 20px 0; }
+.landing {
+  /* scene width: the viewport on wide screens; on phones 1.6× the screen width
+     (max 860px), cropped around 51.5% so the garlic and the tall flower stay in frame */
+  --w: max(100vw, min(860px, 160vw));
+  position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; background: var(--paper);
+}
+/* title block centred on the screen */
+.landing-title { position: absolute; z-index: 1; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; padding: 0 20px; }
+/* tall narrow screens: centred unless that would put it on the flower heads,
+   in which case it sits just above the scene (the art's tallest plants reach ~90% of its height) */
+@media (max-aspect-ratio: 3/4) { .landing-title { top: min(50%, calc(100svh - var(--w) * 0.506 - 60px)); } }
+/* short landscape screens: the scene fills the height, so the title sits at the top */
+@media (max-height: 520px) { .landing-title { top: 16px; transform: none; } }
 /* balance avoids an orphaned "Co." when the name wraps on phones */
 .landing h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.1; text-wrap: balance; margin: 0; }
 .landing-q { font: italic 20px/1.4 var(--font-display); color: var(--ink-2); margin: 10px 0 0; }
 
-/* The scene is anchored to the bottom. On wide screens it is exactly the
-   viewport width; on tall narrow screens (phones) it grows with the screen's
-   height (up to 860px wide) and is cropped so the gnomes' patch (~56% across)
-   stays centred, which keeps the gnomes a usable size. */
 .scene {
-  --w: max(100vw, min(860px, 100vh));
-  --w: max(100vw, min(860px, 100svh));
   position: absolute; bottom: 0; width: var(--w); aspect-ratio: 2400 / 1350;
-  left: max(min(0px, 50vw - 0.56 * var(--w)), 100vw - var(--w));
+  left: max(min(0px, 50vw - 0.515 * var(--w)), 100vw - var(--w));
 }
 .scene-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
 
@@ -479,3 +484,17 @@ select, .filter, .form select, .timing-row select {
 }
 @keyframes shadow-jump { 0%, 20%, 85%, 100% { transform: scale(1); opacity: 1; } 55% { transform: scale(.5); opacity: .3; } }
 @media (prefers-reduced-motion: reduce) { .scene-gnome .body, .scene-gnome .shadow { animation: none !important; } }
+
+/* ---------- garden at the foot of every page ---------- */
+.page { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+.page > main { flex: 1 0 auto; width: 100%; }
+.garden-floor { margin-top: 48px; line-height: 0; overflow: hidden; }
+/* on phones the scene is shown wider than the screen and cropped, like the landing page */
+.garden-floor img { display: block; width: max(100%, min(860px, 160vw)); margin-left: max(min(0px, 50% - 0.515 * max(100vw, min(860px, 160vw))), 100% - max(100vw, min(860px, 160vw))); user-select: none; -webkit-user-drag: none; }
+/* the footer continues the soil from the bottom of the painting */
+.soil { background: #4a2d27; color: #f3eee3; }
+.soil .footer { border-top: 0; padding-top: 4px; }
+.soil .footer-me, .soil .footer .sync { color: rgba(243, 238, 227, .82); }
+.soil .textlink { color: #f3eee3; }
+.soil .footer .sync.err { color: #f0a58a; }
+.soil .textlink:hover, .soil .textlink:focus-visible { color: #fff; text-decoration-color: currentColor; }
